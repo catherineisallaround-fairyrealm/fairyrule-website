@@ -1,0 +1,6 @@
+{
+  "name": "FairyRule",
+  "description": "Klare Struktur, virtuelle Begleitung und die FairyRealm App – ruhig, übersichtlich und individuell geführt von Cat the Fairy.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

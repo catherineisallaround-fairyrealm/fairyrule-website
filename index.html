@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="de" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <script>
+      (function () {
+        try {
+          var _fetch = window.fetch;
+          var defineOn = function (obj) {
+            if (!obj) return false;
+            try {
+              try {
+                delete obj.fetch;
+              } catch (e) {}
+              Object.defineProperty(obj, 'fetch', {
+                get: function () {
+                  return _fetch;
+                },
+                set: function (v) {
+                  if (typeof v === 'function') _fetch = v;
+                },
+                configurable: true,
+                enumerable: true,
+              });
+              return true;
+            } catch (e) {
+              return false;
+            }
+          };
+          if (!defineOn(window)) {
+            if (typeof Window !== 'undefined' && Window.prototype) {
+              defineOn(Window.prototype);
+            }
+          }
+          if (typeof globalThis !== 'undefined' && globalThis !== window) {
+            defineOn(globalThis);
+          }
+          if (typeof self !== 'undefined' && self !== window) {
+            defineOn(self);
+          }
+        } catch (e) {}
+        var isExtFetchError = function (msg, src) {
+          return (
+            String(src || '').indexOf('chrome-extension://') === 0 &&
+            String(msg || '').indexOf('Cannot set property fetch') !== -1
+          );
+        };
+        window.addEventListener(
+          'error',
+          function (event) {
+            if (event && isExtFetchError(event.message, event.filename)) {
+              event.preventDefault();
+              event.stopImmediatePropagation();
+            }
+          },
+          true
+        );
+      })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FairyRule — Struktur, virtuelle Begleitung &amp; FairyRealm App</title>
+    <meta
+      name="description"
+      content="Klare Struktur, virtuelle Begleitung und die FairyRealm App – ruhig, übersichtlich und individuell geführt von Cat the Fairy."
+    />
+    <meta property="og:title" content="FairyRule — Struktur, virtuelle Begleitung &amp; FairyRealm App" />
+    <meta
+      property="og:description"
+      content="Klare Struktur, virtuelle Begleitung und die FairyRealm App – ruhig, übersichtlich und individuell geführt von Cat the Fairy."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#FAF9FC] text-[#1D162B] antialiased selection:bg-[#5B21B6]/15 selection:text-[#1D162B]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
