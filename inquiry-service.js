@@ -29,6 +29,13 @@ function isRateLimited(ipKey) {
   return false;
 }
 
+function cleanEnvValue(raw) {
+  return String(raw ?? '')
+    .trim()
+    .replace(/^['"]+|['"]+$/g, '')
+    .trim();
+}
+
 function cleanShort(val, max = 300) {
   return String(val ?? '')
     .replace(/\s+/g, ' ')
@@ -261,6 +268,82 @@ export function buildInquiryEmailContent(data) {
   };
 }
 
+async function sendViaResend({ apiKey, fromEmail, toEmail, replyTo, subject, text, html }) {
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from: `FairyRule Website <${stripHeaderBreaks(fromEmail)}>`,
+      to: [stripHeaderBreaks(toEmail)],
+      reply_to: replyTo || undefined,
+      subject,
+      text,
+      html,
+    }),
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!response.ok) {
+    const err = new Error(`RESEND_HTTP_${response.status}`);
+    err.code = 'RESEND_FAILED';
+    throw err;
+  }
+}
+
+async function sendViaSmtpAttempt({ host, port, secure, user, pass, fromEmail, toEmail, replyTo, subject, text, html }) {
+  const transporter = nodemailer.createTransport({
+    host,
+    port,
+    secure,
+    auth: { user, pass },
+    connectionTimeout: 7000,
+    greetingTimeout: 7000,
+    socketTimeout: 10000,
+  });
+
+  await transporter.sendMail({
+    from: `FairyRule Website <${stripHeaderBreaks(fromEmail)}>`,
+    to: stripHeaderBreaks(toEmail),
+    replyTo: replyTo || undefined,
+    subject,
+    text,
+    html,
+  });
+}
+
+function classifySmtpError(err) {
+  const code = String(err?.code || '').toUpperCase();
+  const responseCode = Number(err?.responseCode || 0);
+  if (code === 'EAUTH' || responseCode === 535 || responseCode === 534) {
+    return {
+      code: 'SMTP_AUTH_FAILED',
+      message:
+        'Anmeldung am Mailserver fehlgeschlagen (bitte SMTP_USER und SMTP_PASS prüfen). Du kannst Deine Angaben alternativ unten direkt per E-Mail absenden.',
+    };
+  }
+  if (code === 'ENOTFOUND' || code === 'EAI_AGAIN') {
+    return {
+      code: 'SMTP_HOST_NOT_FOUND',
+      message:
+        'Der konfigurierte Mailserver (SMTP_HOST) konnte nicht gefunden werden. Du kannst Deine Angaben alternativ unten direkt per E-Mail absenden.',
+    };
+  }
+  if (code === 'ETIMEDOUT' || code === 'ECONNECTION' || code === 'ECONNREFUSED' || code === 'ESOCKET') {
+    return {
+      code: 'SMTP_CONNECTION_FAILED',
+      message:
+        'Der Mailserver war über SMTP gerade nicht erreichbar (Port ggf. blockiert). Du kannst Deine Angaben unten direkt per E-Mail absenden.',
+    };
+  }
+  return {
+    code: 'SMTP_SEND_FAILED',
+    message:
+      'Der E-Mail-Versand ist gerade fehlgeschlagen. Du kannst Deine Angaben unten direkt per E-Mail an cat@fairyrule.com senden.',
+  };
+}
+
 export async function handleInquirySubmission(rawBody, clientIp = 'unknown') {
   const check = validateInquiryPayload(rawBody);
   if (!check.valid) {
@@ -282,13 +365,57 @@ export async function handleInquirySubmission(rawBody, clientIp = 'unknown') {
     };
   }
 
-  const smtpHost = (process.env.SMTP_HOST || '').trim();
-  const smtpPort = Number(process.env.SMTP_PORT || 465);
-  const smtpUser = (process.env.SMTP_USER || '').trim();
-  const smtpPass = process.env.SMTP_PASS || '';
-  const toEmail = (process.env.INQUIRY_TO_EMAIL || 'cat@fairyrule.com').trim();
-  const fromEmail = (process.env.INQUIRY_FROM_EMAIL || smtpUser || 'cat@fairyrule.com').trim();
+  const web3formsKey = cleanEnvValue(process.env.WEB3FORMS_ACCESS_KEY);
+  const resendApiKey = cleanEnvValue(process.env.RESEND_API_KEY);
+  const smtpHost = cleanEnvValue(process.env.SMTP_HOST);
+  const smtpPort = Number(cleanEnvValue(process.env.SMTP_PORT) || 465);
+  const smtpUser = cleanEnvValue(process.env.SMTP_USER);
+  const smtpPass = String(process.env.SMTP_PASS || '');
+  const toEmail = cleanEnvValue(process.env.INQUIRY_TO_EMAIL) || 'cat@fairyrule.com';
+  const fromEmail =
+    cleanEnvValue(process.env.INQUIRY_FROM_EMAIL) || smtpUser || 'cat@fairyrule.com';
+  const replyTo = isValidEmail(check.data.email) ? stripHeaderBreaks(check.data.email) : undefined;
 
+  const { subject, text, html } = buildInquiryEmailContent(check.data);
+
+  // Path 1: HTTPS email API via Resend (server-side)
+  if (resendApiKey) {
+    try {
+      await sendViaResend({
+        apiKey: resendApiKey,
+        fromEmail,
+        toEmail,
+        replyTo,
+        subject,
+        text,
+        html,
+      });
+      return { status: 200, payload: { ok: true } };
+    } catch (err) {
+      console.error('[inquiry] Resend failed:', err?.code || err?.message);
+    }
+  }
+
+  // Path 2: Web3Forms (public form access key; submitted from browser to satisfy Cloudflare)
+  if (web3formsKey) {
+    return {
+      status: 200,
+      payload: {
+        ok: true,
+        clientDelivery: 'web3forms',
+        web3forms: {
+          access_key: web3formsKey,
+          subject,
+          from_name: `FairyRule (${stripHeaderBreaks(check.data.name)})`,
+          email: replyTo || 'noreply@fairyrule.com',
+          replyto: replyTo || undefined,
+          message: text,
+        },
+      },
+    };
+  }
+
+  // Path 2: SMTP (with automatic fallback between port 465 SSL and port 587 STARTTLS)
   if (!smtpHost || !smtpUser || !smtpPass) {
     return {
       status: 503,
@@ -296,51 +423,77 @@ export async function handleInquirySubmission(rawBody, clientIp = 'unknown') {
         ok: false,
         code: 'SMTP_NOT_CONFIGURED',
         message:
-          'Der automatische E-Mail-Versand auf dem Server ist noch nicht eingerichtet. Du kannst Deine Angaben unten direkt per E-Mail-Programm absenden.',
+          'Der automatische E-Mail-Versand auf dem Server ist noch nicht eingerichtet. Du kannst Deine Angaben unten direkt per E-Mail absenden.',
       },
     };
   }
 
-  const smtpSecure =
+  const primarySecure =
     process.env.SMTP_SECURE !== undefined
-      ? process.env.SMTP_SECURE === 'true'
+      ? cleanEnvValue(process.env.SMTP_SECURE) === 'true'
       : smtpPort === 465;
 
-  const { subject, text, html } = buildInquiryEmailContent(check.data);
-
   try {
-    const transporter = nodemailer.createTransport({
+    await sendViaSmtpAttempt({
       host: smtpHost,
       port: smtpPort,
-      secure: smtpSecure,
-      auth: {
-        user: smtpUser,
-        pass: smtpPass,
-      },
-      connectionTimeout: 8000,
-      greetingTimeout: 8000,
-      socketTimeout: 10000,
-    });
-
-    await transporter.sendMail({
-      from: `FairyRule Website <${stripHeaderBreaks(fromEmail)}>`,
-      to: stripHeaderBreaks(toEmail),
-      replyTo: isValidEmail(check.data.email) ? stripHeaderBreaks(check.data.email) : undefined,
+      secure: primarySecure,
+      user: smtpUser,
+      pass: smtpPass,
+      fromEmail,
+      toEmail,
+      replyTo,
       subject,
       text,
       html,
     });
-
     return { status: 200, payload: { ok: true } };
-  } catch {
-    return {
-      status: 502,
-      payload: {
-        ok: false,
-        code: 'SMTP_SEND_FAILED',
-        message:
-          'Der E-Mail-Versand ist gerade fehlgeschlagen. Du kannst Deine Angaben unten direkt über Dein E-Mail-Programm an cat@fairyrule.com senden.',
-      },
-    };
+  } catch (primaryErr) {
+    const primaryCode = String(primaryErr?.code || '').toUpperCase();
+    console.error(
+      '[inquiry] Primary SMTP failed:',
+      primaryCode,
+      primaryErr?.responseCode || '',
+      `host=${smtpHost} port=${smtpPort}`
+    );
+
+    // Retry alternate standard SMTP port if connection/TLS failed
+    const isConnErr =
+      primaryCode === 'ETIMEDOUT' ||
+      primaryCode === 'ECONNECTION' ||
+      primaryCode === 'ECONNREFUSED' ||
+      primaryCode === 'ESOCKET';
+
+    if (isConnErr && (smtpPort === 465 || smtpPort === 587)) {
+      const altPort = smtpPort === 465 ? 587 : 465;
+      try {
+        await sendViaSmtpAttempt({
+          host: smtpHost,
+          port: altPort,
+          secure: altPort === 465,
+          user: smtpUser,
+          pass: smtpPass,
+          fromEmail,
+          toEmail,
+          replyTo,
+          subject,
+          text,
+          html,
+        });
+        return { status: 200, payload: { ok: true } };
+      } catch (altErr) {
+        console.error(
+          '[inquiry] Fallback SMTP failed:',
+          altErr?.code || '',
+          altErr?.responseCode || '',
+          `host=${smtpHost} port=${altPort}`
+        );
+        const info = classifySmtpError(altErr);
+        return { status: 502, payload: { ok: false, ...info } };
+      }
+    }
+
+    const info = classifySmtpError(primaryErr);
+    return { status: 502, payload: { ok: false, ...info } };
   }
 }

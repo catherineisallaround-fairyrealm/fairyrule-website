@@ -327,6 +327,11 @@ export const IntakeForm: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (step < STEPS.length - 1) {
+      goNext();
+      return;
+    }
+
     setErrorMessage(null);
     setShowMailtoFallback(false);
 
@@ -363,17 +368,37 @@ export const IntakeForm: React.FC = () => {
       const data = await res.json().catch(() => null);
 
       if (res.ok && data?.ok) {
+        if (data.clientDelivery === 'web3forms' && data.web3forms) {
+          const w3Res = await fetch('https://api.web3forms.com/submit', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Accept: 'application/json',
+            },
+            body: JSON.stringify(data.web3forms),
+          });
+          const w3Json = await w3Res.json().catch(() => null);
+          if (!w3Res.ok || !w3Json?.success) {
+            setShowMailtoFallback(true);
+            setErrorMessage(
+              isEn
+                ? 'Could not deliver via Web3Forms right now. Please check your Access Key or send via email below.'
+                : 'Der Versand über Web3Forms hat gerade nicht geklappt (bitte prüfe kurz den Access Key) — alternativ kannst Du unten direkt per E-Mail absenden.'
+            );
+            return;
+          }
+        }
         setSubmitted(true);
         scrollFormTop();
       } else {
         const isTransportFallback =
-          data?.code === 'SMTP_NOT_CONFIGURED' || data?.code === 'SMTP_SEND_FAILED';
+          typeof data?.code === 'string' && data.code.startsWith('SMTP_');
         setShowMailtoFallback(isTransportFallback);
         setErrorMessage(
           data?.message ||
             (isEn
-              ? 'Your profile could not be sent automatically right now. You can send it directly via your email app below.'
-              : 'Deine Angaben konnten gerade nicht automatisch versendet werden. Du kannst sie unten direkt über Dein E-Mail-Programm absenden.')
+              ? 'Your profile could not be sent automatically right now. You can send it directly via email below.'
+              : 'Deine Angaben konnten gerade nicht automatisch versendet werden. Du kannst sie unten direkt per E-Mail absenden.')
         );
       }
     } catch {
