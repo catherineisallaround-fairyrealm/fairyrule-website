@@ -22,7 +22,6 @@ interface FormState {
   goals: string;
   lifeAreas: string[];
   experience: string;
-  role: string;
   interests: string[];
   interestsOther: string;
   explore: string;
@@ -53,7 +52,6 @@ const INITIAL_STATE: FormState = {
   goals: '',
   lifeAreas: [],
   experience: '',
-  role: '',
   interests: [],
   interestsOther: '',
   explore: '',
@@ -131,20 +129,11 @@ const EXPERIENCE_OPTIONS: OptionItem[] = [
   { value: 'Umfangreich', de: 'Umfangreich', en: 'Extensive' },
 ];
 
-const ROLE_OPTIONS: OptionItem[] = [
-  { value: 'Devot', de: 'Devot', en: 'Submissive' },
-  { value: 'Switch', de: 'Switch', en: 'Switch' },
-  { value: 'Dominant', de: 'Dominant', en: 'Dominant' },
-  { value: 'Noch unentschlossen', de: 'Noch unentschlossen', en: 'Exploring' },
-];
-
 const INTEREST_OPTIONS: OptionItem[] = [
   { value: 'Kontrolle', de: 'Kontrolle', en: 'Control' },
   { value: 'Regeln', de: 'Regeln', en: 'Rules' },
   { value: 'Gehorsam', de: 'Gehorsam', en: 'Obedience' },
   { value: 'Disziplin', de: 'Disziplin', en: 'Discipline' },
-  { value: 'Strafen', de: 'Strafen', en: 'Punishment' },
-  { value: 'Belohnungen', de: 'Belohnungen', en: 'Rewards' },
   { value: 'Aufgaben', de: 'Aufgaben', en: 'Tasks' },
   { value: 'Rituale', de: 'Rituale', en: 'Rituals' },
   { value: 'Mentale Kontrolle', de: 'Mentale Kontrolle', en: 'Mental control' },
@@ -153,7 +142,6 @@ const INTEREST_OPTIONS: OptionItem[] = [
   { value: 'Fesselung', de: 'Fesselung', en: 'Bondage' },
   { value: 'Spanking', de: 'Spanking', en: 'Spanking' },
   { value: 'Schmerz', de: 'Schmerz', en: 'Pain' },
-  { value: 'Demütigung', de: 'Demütigung', en: 'Humiliation' },
   { value: 'Rollenspiele', de: 'Rollenspiele', en: 'Roleplay' },
   { value: 'Fetische', de: 'Fetische', en: 'Fetishes' },
   { value: 'Hypnose', de: 'Hypnose', en: 'Hypnosis' },
@@ -242,21 +230,20 @@ function buildPlainSummary(form: FormState): string {
     '',
     '4. BDSM, Vorlieben und Grenzen',
     `11. BDSM Erfahrung: ${form.experience || dash}`,
-    `12. Rolle: ${form.role || dash}`,
-    `13. Interessen: ${join(interests)}`,
-    `14. Was möchtest Du erkunden?: ${form.explore.trim() || dash}`,
-    `15. Absolute Tabus und Grenzen: ${form.hardLimits.trim() || dash}`,
+    `12. Interessen: ${join(interests)}`,
+    `13. Was möchtest Du erkunden?: ${form.explore.trim() || dash}`,
+    `14. Absolute Tabus und Grenzen: ${form.hardLimits.trim() || dash}`,
     '',
     '5. Zusammenarbeit und Budget',
-    `16. Monatliches Budget: ${form.budget || dash}`,
-    `17. Gewünschte Dauer: ${form.duration || dash}`,
-    `18. Täglicher Zeitaufwand: ${form.dailyTime || dash}`,
-    `19. Gewünschte Rückmeldungen: ${form.feedbackFrequency || dash}`,
+    `15. Monatliches Budget: ${form.budget || dash}`,
+    `16. Gewünschte Dauer: ${form.duration || dash}`,
+    `17. Täglicher Zeitaufwand: ${form.dailyTime || dash}`,
+    `18. Gewünschte Rückmeldungen: ${form.feedbackFrequency || dash}`,
     '',
     '6. Abschluss',
-    `20. Was sollte ich sonst wissen?: ${form.anythingElse.trim() || dash}`,
-    `21. Wie hast Du Fairyrule gefunden?: ${form.foundVia || dash}`,
-    '22. Bestätigung: 18+, ehrliche Angaben, reines Onlineangebot ohne Treffen/Videos, vertrauliche Verarbeitung bestätigt.',
+    `19. Was sollte ich sonst wissen?: ${form.anythingElse.trim() || dash}`,
+    `20. Wie hast Du Fairyrule gefunden?: ${form.foundVia || dash}`,
+    '21. Bestätigung: 18+, ehrliche Angaben, reines Onlineangebot ohne Treffen/Videos, vertrauliche Verarbeitung bestätigt.',
   ].join('\n');
 }
 
@@ -360,8 +347,8 @@ export const IntakeForm: React.FC = () => {
       setStep(5);
       setErrorMessage(
         isEn
-          ? 'Please confirm all four required statements in Question 22.'
-          : 'Bitte bestätige alle vier Pflichtangaben bei Frage 22.'
+          ? 'Please confirm all four required statements in Question 21.'
+          : 'Bitte bestätige alle vier Pflichtangaben bei Frage 21.'
       );
       return;
     }
@@ -846,35 +833,8 @@ export const IntakeForm: React.FC = () => {
             </fieldset>
 
             <fieldset>
-              <legend className="block text-sm font-medium text-[#1D162B] mb-2.5">
-                <span className="font-mono text-xs text-[#9A6F28] mr-1.5">12.</span>
-                {isEn ? 'Your role' : 'Deine Rolle'}
-              </legend>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                {ROLE_OPTIONS.map((opt) => {
-                  const selected = form.role === opt.value;
-                  return (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      onClick={() => setForm((p) => ({ ...p, role: opt.value }))}
-                      aria-pressed={selected}
-                      className={`px-3 py-2.5 text-sm text-left rounded-sm border transition-colors cursor-pointer ${
-                        selected
-                          ? 'bg-[#5B21B6] text-white border-[#5B21B6] font-medium'
-                          : 'bg-[#FAF9FC] text-[#1D162B] hairline hover:border-[#5B21B6]/50'
-                      }`}
-                    >
-                      {optLabel(opt, lang)}
-                    </button>
-                  );
-                })}
-              </div>
-            </fieldset>
-
-            <fieldset>
               <legend className="block text-sm font-medium text-[#1D162B] mb-1">
-                <span className="font-mono text-xs text-[#9A6F28] mr-1.5">13.</span>
+                <span className="font-mono text-xs text-[#9A6F28] mr-1.5">12.</span>
                 {isEn ? 'Your interests' : 'Deine Interessen'}
               </legend>
               <p className="text-xs text-[#79708A] mb-3">
@@ -923,7 +883,7 @@ export const IntakeForm: React.FC = () => {
 
             <div>
               <label htmlFor="fr-explore" className="block text-sm font-medium text-[#1D162B] mb-2">
-                <span className="font-mono text-xs text-[#9A6F28] mr-1.5">14.</span>
+                <span className="font-mono text-xs text-[#9A6F28] mr-1.5">13.</span>
                 {isEn ? 'What would you like to explore?' : 'Was möchtest Du erkunden?'}
               </label>
               <textarea
@@ -941,7 +901,7 @@ export const IntakeForm: React.FC = () => {
 
             <div>
               <label htmlFor="fr-limits" className="block text-sm font-medium text-[#1D162B] mb-2">
-                <span className="font-mono text-xs text-[#9A6F28] mr-1.5">15.</span>
+                <span className="font-mono text-xs text-[#9A6F28] mr-1.5">14.</span>
                 {isEn ? 'Your hard limits' : 'Deine absoluten Tabus und Grenzen'}
               </label>
               <textarea
@@ -964,7 +924,7 @@ export const IntakeForm: React.FC = () => {
           <div className="space-y-5">
             <fieldset>
               <legend className="block text-sm font-medium text-[#1D162B] mb-2.5">
-                <span className="font-mono text-xs text-[#9A6F28] mr-1.5">16.</span>
+                <span className="font-mono text-xs text-[#9A6F28] mr-1.5">15.</span>
                 {isEn ? 'Monthly budget' : 'Monatliches Budget'}
               </legend>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
@@ -991,7 +951,7 @@ export const IntakeForm: React.FC = () => {
 
             <fieldset>
               <legend className="block text-sm font-medium text-[#1D162B] mb-2.5">
-                <span className="font-mono text-xs text-[#9A6F28] mr-1.5">17.</span>
+                <span className="font-mono text-xs text-[#9A6F28] mr-1.5">16.</span>
                 {isEn ? 'Preferred duration' : 'Gewünschte Dauer'}
               </legend>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -1018,7 +978,7 @@ export const IntakeForm: React.FC = () => {
 
             <fieldset>
               <legend className="block text-sm font-medium text-[#1D162B] mb-2.5">
-                <span className="font-mono text-xs text-[#9A6F28] mr-1.5">18.</span>
+                <span className="font-mono text-xs text-[#9A6F28] mr-1.5">17.</span>
                 {isEn ? 'Daily time available' : 'Täglicher Zeitaufwand'}
               </legend>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -1045,7 +1005,7 @@ export const IntakeForm: React.FC = () => {
 
             <fieldset>
               <legend className="block text-sm font-medium text-[#1D162B] mb-2.5">
-                <span className="font-mono text-xs text-[#9A6F28] mr-1.5">19.</span>
+                <span className="font-mono text-xs text-[#9A6F28] mr-1.5">18.</span>
                 {isEn ? 'Preferred feedback' : 'Gewünschte Rückmeldungen'}
               </legend>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1077,7 +1037,7 @@ export const IntakeForm: React.FC = () => {
           <div className="space-y-6">
             <div>
               <label htmlFor="fr-anything-else" className="block text-sm font-medium text-[#1D162B] mb-2">
-                <span className="font-mono text-xs text-[#9A6F28] mr-1.5">20.</span>
+                <span className="font-mono text-xs text-[#9A6F28] mr-1.5">19.</span>
                 {isEn ? 'Anything else I should know?' : 'Was sollte ich sonst wissen?'}
               </label>
               <textarea
@@ -1095,7 +1055,7 @@ export const IntakeForm: React.FC = () => {
 
             <fieldset>
               <legend className="block text-sm font-medium text-[#1D162B] mb-2.5">
-                <span className="font-mono text-xs text-[#9A6F28] mr-1.5">21.</span>
+                <span className="font-mono text-xs text-[#9A6F28] mr-1.5">20.</span>
                 {isEn ? 'How did you find Fairyrule?' : 'Wie hast Du Fairyrule gefunden?'}
               </legend>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
@@ -1122,7 +1082,7 @@ export const IntakeForm: React.FC = () => {
 
             <fieldset className="pt-4 border-t hairline">
               <legend className="block text-sm font-medium text-[#1D162B] mb-3">
-                <span className="font-mono text-xs text-[#9A6F28] mr-1.5">22.</span>
+                <span className="font-mono text-xs text-[#9A6F28] mr-1.5">21.</span>
                 {isEn ? 'Confirmation' : 'Bestätigung'}{' '}
                 <span className="text-[#5B21B6]">*</span>
               </legend>
