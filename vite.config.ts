@@ -2,7 +2,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig} from 'vite';
+import {defineConfig, loadEnv} from 'vite';
 import {
   MARKDOWN_PAGES,
   SITE_ORIGIN,
@@ -14,8 +14,33 @@ import {
 import {getActiveBannerPayload} from './banner-service.js';
 import {handleInquirySubmission} from './inquiry-service.js';
 
-export default defineConfig(() => {
+function cleanBuildEnv(val: string | undefined): string {
+  return String(val ?? '')
+    .trim()
+    .replace(/^['"]+|['"]+$/g, '')
+    .trim();
+}
+
+export default defineConfig(({mode}) => {
+  const env = loadEnv(mode, process.cwd(), '');
+  const web3formsPublicKey = cleanBuildEnv(
+    env.VITE_WEB3FORMS_ACCESS_KEY ||
+      env.WEB3FORMS_ACCESS_KEY ||
+      process.env.VITE_WEB3FORMS_ACCESS_KEY ||
+      process.env.WEB3FORMS_ACCESS_KEY
+  );
+  const bannerSheetPublicUrl = cleanBuildEnv(
+    env.VITE_BANNER_SHEET_CSV_URL ||
+      env.BANNER_SHEET_CSV_URL ||
+      process.env.VITE_BANNER_SHEET_CSV_URL ||
+      process.env.BANNER_SHEET_CSV_URL
+  );
+
   return {
+    define: {
+      __WEB3FORMS_KEY__: JSON.stringify(web3formsPublicKey),
+      __BANNER_SHEET_URL__: JSON.stringify(bannerSheetPublicUrl),
+    },
     plugins: [
       react(),
       tailwindcss(),

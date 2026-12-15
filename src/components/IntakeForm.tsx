@@ -358,14 +358,60 @@ export const IntakeForm: React.FC = () => {
       return;
     }
 
+    // Honeypot check against spam bots
+    if (form.website.trim().length > 0) {
+      setSubmitted(true);
+      scrollFormTop();
+      return;
+    }
+
     setSubmitting(true);
     try {
+      const publicWeb3FormsKey =
+        typeof __WEB3FORMS_KEY__ === 'string' ? __WEB3FORMS_KEY__.trim() : '';
+
+      // Direct browser delivery via Web3Forms (works on both static CDN hosting like Hostinger and Node.js)
+      if (publicWeb3FormsKey) {
+        const w3Res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            access_key: publicWeb3FormsKey,
+            subject: `FairyRule Profil-Anfrage: ${form.name.trim()}`.slice(0, 160),
+            from_name: `FairyRule (${form.name.trim()})`,
+            email: form.email.trim(),
+            replyto: form.email.trim(),
+            message: buildPlainSummary(form),
+          }),
+        });
+        const w3Json = await w3Res.json().catch(() => null);
+        if (w3Res.ok && w3Json?.success) {
+          setSubmitted(true);
+          scrollFormTop();
+          return;
+        }
+        setShowMailtoFallback(true);
+        setErrorMessage(
+          isEn
+            ? 'Could not deliver via Web3Forms right now. Please check your Access Key or send via email below.'
+            : 'Der Versand über Web3Forms hat gerade nicht geklappt (bitte prüfe kurz den Access Key) — alternativ kannst Du unten direkt per E-Mail absenden.'
+        );
+        return;
+      }
+
+      // Server-backed delivery path (Node.js / AI Studio preview)
       const res = await fetch('/api/inquiry', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...form, lang }),
       });
-      const data = await res.json().catch(() => null);
+      const contentType = res.headers.get('content-type') || '';
+      const data = contentType.includes('application/json')
+        ? await res.json().catch(() => null)
+        : null;
 
       if (res.ok && data?.ok) {
         if (data.clientDelivery === 'web3forms' && data.web3forms) {
@@ -392,13 +438,13 @@ export const IntakeForm: React.FC = () => {
         scrollFormTop();
       } else {
         const isTransportFallback =
-          typeof data?.code === 'string' && data.code.startsWith('SMTP_');
+          !data || (typeof data?.code === 'string' && data.code.startsWith('SMTP_'));
         setShowMailtoFallback(isTransportFallback);
         setErrorMessage(
           data?.message ||
             (isEn
-              ? 'Your profile could not be sent automatically right now. You can send it directly via email below.'
-              : 'Deine Angaben konnten gerade nicht automatisch versendet werden. Du kannst sie unten direkt per E-Mail absenden.')
+              ? 'Your profile could not be sent automatically right now. Please check that WEB3FORMS_ACCESS_KEY is saved in your hosting environment variables, or send via email below.'
+              : 'Deine Angaben konnten gerade nicht automatisch versendet werden (bitte prüfe, ob WEB3FORMS_ACCESS_KEY bei Hostinger eingetragen und neu deployed wurde). Alternativ kannst Du unten direkt per E-Mail absenden.')
         );
       }
     } catch {

@@ -1,6 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowDownRight, ArrowUpRight, X } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
+import {
+  extractActiveBannersClient,
+  isAllowedPublicGoogleSheetUrl,
+} from '../utils/bannerCsv';
 
 export interface PromoBannerItem {
   id: string;
@@ -65,24 +69,53 @@ export const PromoBanner: React.FC = () => {
     let active = true;
     const controller = new AbortController();
 
-    fetch('/api/banner', { signal: controller.signal })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: BannerApiResponse | null) => {
-        if (!active || !data?.banner) return;
-        const item = data.banner;
-        try {
-          if (window.sessionStorage.getItem(`${DISMISS_PREFIX}${item.id}`) === '1') {
+    const applyBanner = (item: PromoBannerItem | null) => {
+      if (!active || !item) return;
+      try {
+        if (window.sessionStorage.getItem(`${DISMISS_PREFIX}${item.id}`) === '1') {
+          return;
+        }
+      } catch {
+        // ignore storage errors
+      }
+      setImgFailed(false);
+      setBanner(item);
+    };
+
+    const loadBanner = async () => {
+      try {
+        const res = await fetch('/api/banner', { signal: controller.signal });
+        const ct = res.headers.get('content-type') || '';
+        if (res.ok && ct.includes('application/json')) {
+          const data = (await res.json()) as BannerApiResponse;
+          if (data?.banner) {
+            applyBanner(data.banner);
             return;
           }
-        } catch {
-          // ignore storage errors
+          if (data?.configured) return;
         }
-        setImgFailed(false);
-        setBanner(item);
-      })
-      .catch(() => {
-        // Fail silently when offline or unconfigured
-      });
+      } catch {
+        // fall through to direct public CSV fallback
+      }
+
+      const publicSheetUrl =
+        typeof __BANNER_SHEET_URL__ === 'string' ? __BANNER_SHEET_URL__.trim() : '';
+      if (!publicSheetUrl || !isAllowedPublicGoogleSheetUrl(publicSheetUrl)) return;
+
+      try {
+        const csvRes = await fetch(publicSheetUrl, { signal: controller.signal });
+        if (!csvRes.ok) return;
+        const csvText = await csvRes.text();
+        const items = extractActiveBannersClient(csvText);
+        if (items[0]) {
+          applyBanner(items[0]);
+        }
+      } catch {
+        // Fail silently when offline or sheet unavailable
+      }
+    };
+
+    void loadBanner();
 
     return () => {
       active = false;
