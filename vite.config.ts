@@ -3,12 +3,156 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
+import {
+  MARKDOWN_PAGES,
+  SITE_ORIGIN,
+  estimateTokens,
+  handleMcpJsonRpc,
+  normalizePagePath,
+  wantsMarkdown,
+} from './agent-content.js';
+import {getActiveBannerPayload} from './banner-service.js';
+import {handleInquirySubmission} from './inquiry-service.js';
 
 export default defineConfig(() => {
   return {
     plugins: [
       react(),
       tailwindcss(),
+      {
+        name: 'fairyrule-agent-dev-middleware',
+        apply: 'serve',
+        configureServer(server) {
+          server.middlewares.use((req, res, next) => {
+            const urlPath = (req.url || '/').split('?')[0];
+
+            if (urlPath === '/api/banner' && req.method === 'GET') {
+              getActiveBannerPayload()
+                .then((payload) => {
+                  res.statusCode = 200;
+                  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+                  res.setHeader('Cache-Control', 'public, max-age=60');
+                  res.end(JSON.stringify(payload));
+                })
+                .catch(() => {
+                  res.statusCode = 200;
+                  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+                  res.end(JSON.stringify({configured: false, banner: null, banners: []}));
+                });
+              return;
+            }
+
+            if (urlPath === '/api/inquiry' && req.method === 'POST') {
+              let raw = '';
+              let tooLarge = false;
+              req.on('data', (chunk) => {
+                raw += chunk;
+                if (raw.length > 65536) {
+                  tooLarge = true;
+                }
+              });
+              req.on('end', () => {
+                res.setHeader('Content-Type', 'application/json; charset=utf-8');
+                if (tooLarge) {
+                  res.statusCode = 413;
+                  res.end(JSON.stringify({ok: false, message: 'Payload too large'}));
+                  return;
+                }
+                let parsed = null;
+                try {
+                  parsed = JSON.parse(raw || '{}');
+                } catch {
+                  res.statusCode = 400;
+                  res.end(JSON.stringify({ok: false, message: 'Invalid JSON'}));
+                  return;
+                }
+                const ip =
+                  (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() ||
+                  req.socket?.remoteAddress ||
+                  'dev';
+                handleInquirySubmission(parsed, ip)
+                  .then(({status, payload}) => {
+                    res.statusCode = status;
+                    res.end(JSON.stringify(payload));
+                  })
+                  .catch(() => {
+                    res.statusCode = 500;
+                    res.end(JSON.stringify({ok: false, message: 'Server error'}));
+                  });
+              });
+              return;
+            }
+
+            if (urlPath === '/mcp') {
+              res.setHeader('Access-Control-Allow-Origin', '*');
+              if (req.method === 'OPTIONS') {
+                res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+                res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept, Mcp-Session-Id');
+                res.statusCode = 204;
+                res.end();
+                return;
+              }
+              if (req.method === 'GET') {
+                res.setHeader('Content-Type', 'application/json; charset=utf-8');
+                res.end(
+                  JSON.stringify({
+                    name: 'fairyrule',
+                    version: '1.0.0',
+                    transport: 'streamable-http',
+                    serverCard: `${SITE_ORIGIN}/.well-known/mcp/server-card.json`,
+                  })
+                );
+                return;
+              }
+              if (req.method === 'POST') {
+                let raw = '';
+                req.on('data', (chunk) => {
+                  raw += chunk;
+                });
+                req.on('end', () => {
+                  try {
+                    const parsed = JSON.parse(raw || '{}');
+                    const {status, payload} = handleMcpJsonRpc(parsed);
+                    res.statusCode = status;
+                    if (payload === null) {
+                      res.end();
+                      return;
+                    }
+                    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+                    res.end(JSON.stringify(payload));
+                  } catch {
+                    res.statusCode = 400;
+                    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+                    res.end(
+                      JSON.stringify({
+                        jsonrpc: '2.0',
+                        id: null,
+                        error: {code: -32700, message: 'Parse error'},
+                      })
+                    );
+                  }
+                });
+                return;
+              }
+            }
+
+            if (req.method === 'GET' || req.method === 'HEAD') {
+              const normalized = normalizePagePath(urlPath);
+              const md = (MARKDOWN_PAGES as Record<string, string>)[normalized];
+              if (md && wantsMarkdown(req.headers.accept)) {
+                res.statusCode = 200;
+                res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+                res.setHeader('Vary', 'Accept');
+                res.setHeader('X-Markdown-Tokens', String(estimateTokens(md)));
+                res.end(req.method === 'HEAD' ? '' : md);
+                return;
+              }
+            }
+
+            next();
+          });
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.

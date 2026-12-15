@@ -28,23 +28,28 @@ export const CONTACT_INFO = {
   phoneDisplay: '+41 76 707 50 05',
   phoneHref: '+41767075005',
   appUrl: 'https://fairyrealmapp.ai.studio',
-  intakeFormEmbedUrl:
-    'https://docs.google.com/forms/d/e/1FAIpQLSeVuiB1hw-oFTeUmTEY_UqHz6iM0NUebUZiZzirHgLjStViGA/viewform?embedded=true',
-  intakeFormDirectUrl:
-    'https://docs.google.com/forms/d/e/1FAIpQLSeVuiB1hw-oFTeUmTEY_UqHz6iM0NUebUZiZzirHgLjStViGA/viewform?usp=header',
+  intakeFormDirectUrl: 'https://www.fairyrule.com/contact',
   testEmail: 'test@mail.com',
   testPass: 'test123',
 };
 
 export interface ServicePillar {
   index: string;
+  cadenceLabel: string;
   title: string;
+  priceMain: string;
+  priceSub: string;
   priceLabel: string;
   summary: string;
   details: string[];
   image: string;
   imageAlt: string;
   featured?: boolean;
+}
+
+export interface ServiceComparisonRow {
+  label: string;
+  values: [string, string, string];
 }
 
 export interface RealmRule {
@@ -127,8 +132,12 @@ export interface LocalizedContent {
     heading: string;
     intro: string;
     appIncluded: string;
+    noObligation: string;
     featuredCta: string;
     cardCta: string;
+    comparisonHeading: string;
+    comparisonSubline: string;
+    comparisonRows: ServiceComparisonRow[];
     pillars: ServicePillar[];
   };
   fairyRealm: {
@@ -218,9 +227,11 @@ export interface LocalizedContent {
     contactLink: string;
     imprint: string;
     privacy: string;
+    terms: string;
     closeAria: string;
     imprintBody: string[];
     privacyBody: string[];
+    termsBody: string[];
   };
 }
 
@@ -309,23 +320,63 @@ const DE_CONTENT: LocalizedContent = {
   },
   services: {
     kicker: 'Angebot & Preise',
-    heading: 'Drei klare Formate — transparent und übersichtlich',
+    heading: 'Drei klare Formate — auf einen Blick',
     intro:
-      'Wähle die Intensität, die zu Deinem Alltag und Deinen Zielen passt: von der engen 1:1-Begleitung über das planbare Wochenprogramm bis zum zielorientierten Coaching.',
-    appIncluded: 'Inklusive Nutzung der FairyRealm App',
-    featuredCta: 'Im Erstgespräch klären',
-    cardCta: 'Anfragen',
+      'Wähle die Intensität, die zu Deinem Alltag und Deinen Zielen passt: enge 1:1-Begleitung, planbares Wochenprogramm oder zielgerichtetes Coaching.',
+    appIncluded: 'Inklusive FairyRealm App',
+    noObligation: 'Erstgespräch unverbindlich',
+    featuredCta: 'Erstgespräch anfragen',
+    cardCta: 'Format anfragen',
+    comparisonHeading: 'Die drei Formate im direkten Vergleich',
+    comparisonSubline: 'Alle Formate beinhalten den Zugang zur FairyRealm App.',
+    comparisonRows: [
+      {
+        label: 'Austausch',
+        values: [
+          'Täglich & persönlich',
+          'Wochenfeedback (kein tägl. Chat)',
+          'Nach Vereinbarung & Thema',
+        ],
+      },
+      {
+        label: 'Struktur',
+        values: [
+          'Individuelles Regelwerk & Routinen',
+          '3 Aufgaben / Woche + Mitbestimmung',
+          'Zielplan, Regeln & Reflexion',
+        ],
+      },
+      {
+        label: 'Ideal für',
+        values: [
+          'Enge, kontinuierliche 1:1-Führung',
+          'Klare, planbare Wochenimpulse',
+          'Gesundheit, Abstinenz, Ordnung & Karriere',
+        ],
+      },
+      {
+        label: 'Tribute',
+        values: [
+          'Individuell im Erstgespräch',
+          '30 CHF / Woche',
+          'Individuell nach Thema & Umfang',
+        ],
+      },
+    ],
     pillars: [
       {
         index: '01',
+        cadenceLabel: 'Täglicher Kontakt · 1:1',
         title: 'Personalisierte Begleitung',
+        priceMain: 'Individuell',
+        priceSub: 'Tribute im Erstgespräch',
         priceLabel: 'Individuell · Tribute im Erstgespräch',
         summary:
-          'Enge, persönlich geführte 1:1-Begleitung für alle, die sich konsequente Präsenz, ein maßgeschneidertes Regelwerk und täglichen Kontakt im Alltag wünschen.',
+          'Enge, persönlich geführte 1:1-Begleitung mit maßgeschneidertem Regelwerk und täglicher Präsenz im Alltag.',
         details: [
           'Individuelles, verbindliches Regelwerk',
-          'Täglicher Austausch und persönliche Rückmeldungen',
-          'Maßgeschneiderte Aufgaben und feste Routinen',
+          'Täglicher Austausch & persönliche Rückmeldung',
+          'Maßgeschneiderte Aufgaben & feste Routinen',
           'Direkt strukturiert über die FairyRealm App',
         ],
         image: SITE_ASSETS.handcuffsSilk,
@@ -334,30 +385,36 @@ const DE_CONTENT: LocalizedContent = {
       },
       {
         index: '02',
+        cadenceLabel: 'Planbar · Pro Kalenderwoche',
         title: 'Wochenprogramm',
+        priceMain: '30 CHF',
+        priceSub: 'pro Woche',
         priceLabel: '30 CHF / Woche',
         summary:
-          'Planbare, klare Struktur für jede Kalenderwoche — ideal, wenn Du verlässliche Führung und regelmäßige Impulse suchst, ohne täglichen Austausch.',
+          'Klare, kalkulierbare Struktur für jede Kalenderwoche — verlässliche Führung ohne täglichen Chat.',
         details: [
-          'Jede Kalenderwoche beinhaltet 3 gezielte Aufgaben',
-          'Regeln, die Du zum Teil selbst mitbestimmen kannst',
-          'Persönliches Wochenfeedback zum Abschluss jeder Woche',
-          'Kein täglicher Austausch — fokussiert und klar kalkulierbar',
+          '3 gezielte Aufgaben pro Kalenderwoche',
+          'Regeln, die Du zum Teil selbst mitbestimmst',
+          'Persönliches Feedback am Wochenabschluss',
+          'Kein täglicher Austausch — fokussiert & planbar',
         ],
         image: SITE_ASSETS.padlockKey,
         imageAlt: 'Verziertes Schloss mit Schlüssel auf heller Seide',
       },
       {
         index: '03',
+        cadenceLabel: 'Zielorientiert · BDSM-Fokus',
         title: 'Coaching',
+        priceMain: 'Individuell',
+        priceSub: 'Nach Thema & Umfang',
         priceLabel: 'Individuell · Nach Thema & Umfang',
         summary:
-          'Zielgerichtetes Coaching zu verschiedenen Lebens- und Alltagsthemen — mit Lustkontrolle und BDSM als klarem, wirksamem Werkzeug für nachhaltige Veränderung.',
+          'Gezieltes Coaching für konkrete Lebensziele — mit Lustkontrolle und BDSM als wirksamem Antrieb.',
         details: [
-          'Begleitung zu Themen wie gesünder leben, Abstinenz & Pornosucht',
-          'Struktur für Haushaltsordnung, Karriere, Fokus und Gewohnheiten',
-          'Einsatz von Lustkontrolle und BDSM als verbindlicher Antrieb',
-          'Klare Zielvereinbarungen und ehrliche Reflexion',
+          'Gesünder leben, Abstinenz & Pornosucht überwinden',
+          'Haushaltsordnung, Karriere, Fokus & Gewohnheiten',
+          'Lustkontrolle & BDSM als verbindliches Werkzeug',
+          'Klare Zielvereinbarungen & ehrliche Reflexion',
         ],
         image: SITE_ASSETS.journalQuill,
         imageAlt: 'Gebundenes Notizbuch und Schreibfeder auf dunkler Seide',
@@ -641,6 +698,7 @@ const DE_CONTENT: LocalizedContent = {
     contactLink: 'Kontakt',
     imprint: 'Impressum',
     privacy: 'Datenschutz',
+    terms: 'Bedingungen',
     closeAria: 'Fenster schließen',
     imprintBody: [
       'Verantwortlich für den Inhalt: FairyRule / Cat the Fairy, Schweiz.',
@@ -651,6 +709,11 @@ const DE_CONTENT: LocalizedContent = {
       'Diskretion hat höchste Priorität. Es werden keine unnötigen Tracking-Dienste eingesetzt.',
       'Daten aus einer Kontaktaufnahme werden ausschließlich zur Bearbeitung deiner persönlichen Anfrage verwendet und nicht an Dritte weitergegeben.',
       'Der Status der abgehakten Aufgaben in der FairyRealm-Vorschau sowie die gewählte Sprache werden lokal in deinem Browser gespeichert.',
+    ],
+    termsBody: [
+      'Alle Angebote, Inhalte und Kommunikationen von FairyRule richten sich ausschließlich an volljährige, urteilsfähige Personen (18+) auf einvernehmlicher Basis.',
+      'Virtuelle Begleitung, das Wochenprogramm (30 CHF / Woche) und Coaching dienen der persönlichen Strukturierung und einvernehmlichen BDSM-Dynamik. Sie ersetzen keine medizinische oder psychotherapeutische Behandlung.',
+      'Grenzen, Umfang, Ablauf und Tribute werden vor Beginn transparent und gemeinsam im Erstgespräch vereinbart.',
     ],
   },
 };
@@ -740,23 +803,63 @@ const EN_CONTENT: LocalizedContent = {
   },
   services: {
     kicker: 'Offerings & Pricing',
-    heading: 'Three clear formats — transparent and focused',
+    heading: 'Three clear formats — at a glance',
     intro:
-      'Choose the level of intensity that fits your life and ambitions: from close 1:1 guidance to the structured Weekly Program or goal-focused Coaching.',
-    appIncluded: 'Includes full access to the FairyRealm App',
-    featuredCta: 'Discuss in consultation',
-    cardCta: 'Inquire',
+      'Choose the level of intensity that fits your life and goals: close 1:1 guidance, the structured Weekly Program, or goal-driven Coaching.',
+    appIncluded: 'Includes FairyRealm App',
+    noObligation: 'No-obligation consultation',
+    featuredCta: 'Request consultation',
+    cardCta: 'Inquire about format',
+    comparisonHeading: 'Compare all three formats side by side',
+    comparisonSubline: 'Every format includes access to the FairyRealm App.',
+    comparisonRows: [
+      {
+        label: 'Exchange',
+        values: [
+          'Daily & personal',
+          'Weekly feedback (no daily chat)',
+          'Tailored to topic & cadence',
+        ],
+      },
+      {
+        label: 'Structure',
+        values: [
+          'Bespoke rulebook & routines',
+          '3 tasks / week + shared rules',
+          'Goal plan, rules & reflection',
+        ],
+      },
+      {
+        label: 'Ideal for',
+        values: [
+          'Close, continuous 1:1 leadership',
+          'Predictable weekly accountability',
+          'Health, abstinence, order & career',
+        ],
+      },
+      {
+        label: 'Tributes',
+        values: [
+          'Individual in consultation',
+          '30 CHF / week',
+          'Individual by topic & scope',
+        ],
+      },
+    ],
     pillars: [
       {
         index: '01',
+        cadenceLabel: 'Daily contact · 1:1',
         title: 'Personalized Guidance',
+        priceMain: 'Individual',
+        priceSub: 'Discussed in consultation',
         priceLabel: 'Individual · Tributes discussed in consultation',
         summary:
-          'Close, personally guided 1:1 companionship for those seeking consistent presence, a bespoke rulebook, and daily exchange in everyday life.',
+          'Close 1:1 companionship with a bespoke rulebook and dependable daily presence in your routine.',
         details: [
           'Individual, binding rulebook tailored to you',
-          'Daily exchange and personal check-ins',
-          'Custom tasks and dependable routines',
+          'Daily exchange & personal check-ins',
+          'Custom tasks & dependable routines',
           'Organized directly inside the FairyRealm App',
         ],
         image: SITE_ASSETS.handcuffsSilk,
@@ -765,30 +868,36 @@ const EN_CONTENT: LocalizedContent = {
       },
       {
         index: '02',
+        cadenceLabel: 'Predictable · Per week',
         title: 'Weekly Program',
+        priceMain: '30 CHF',
+        priceSub: 'per week',
         priceLabel: '30 CHF / week',
         summary:
-          'Clear, predictable structure for every calendar week — ideal if you want reliable guidance and weekly accountability without daily messaging.',
+          'Clear, predictable weekly structure — reliable guidance and accountability without daily chat.',
         details: [
-          'Every calendar week includes 3 tailored tasks',
+          '3 tailored tasks every calendar week',
           'Rules you can partly help shape yourself',
-          'Personal weekly feedback at the end of each week',
-          'No daily chat exchange — focused and clearly budgeted',
+          'Personal feedback at the end of each week',
+          'No daily chat — focused & clearly budgeted',
         ],
         image: SITE_ASSETS.padlockKey,
         imageAlt: 'Ornate padlock and key on luminous satin',
       },
       {
         index: '03',
+        cadenceLabel: 'Goal-focused · BDSM tool',
         title: 'Coaching',
+        priceMain: 'Individual',
+        priceSub: 'By topic & scope',
         priceLabel: 'Individual · Based on topic & scope',
         summary:
-          'Goal-driven coaching across life and lifestyle topics — using pleasure control and BDSM as a clear, effective tool for real transformation.',
+          'Focused coaching for real-life goals — using pleasure control and BDSM as motivating accountability.',
         details: [
-          'Topics such as healthier living, abstinence & porn addiction',
-          'Structure for household order, career focus, and habits',
-          'Pleasure control and BDSM applied as motivating accountability',
-          'Clear milestones and honest, grounded reflection',
+          'Healthier living, abstinence & porn addiction',
+          'Household order, career focus & daily habits',
+          'Pleasure control & BDSM as effective drive',
+          'Clear milestones & grounded reflection',
         ],
         image: SITE_ASSETS.journalQuill,
         imageAlt: 'Bound leather notebook and feather quill on dark silk',
@@ -1072,6 +1181,7 @@ const EN_CONTENT: LocalizedContent = {
     contactLink: 'Contact',
     imprint: 'Legal Notice',
     privacy: 'Privacy',
+    terms: 'Terms',
     closeAria: 'Close window',
     imprintBody: [
       'Responsible for content: FairyRule / Cat the Fairy, Switzerland.',
@@ -1082,6 +1192,11 @@ const EN_CONTENT: LocalizedContent = {
       'Discretion is a top priority. No unnecessary third-party tracking services are used.',
       'Information shared during an inquiry is used solely to respond to your personal request and is never shared with third parties.',
       'Your checked preview tasks in the FairyRealm preview and your chosen language preference are stored locally in your browser.',
+    ],
+    termsBody: [
+      'All offerings, content, and communications by FairyRule are strictly intended for consenting adults (18+).',
+      'Virtual guidance, the Weekly Program (30 CHF / week), and Coaching support personal structure and consensual BDSM dynamics. They do not replace medical, psychiatric, or psychotherapeutic care.',
+      'Boundaries, scope, schedule, and tributes are mutually and transparently agreed upon before starting.',
     ],
   },
 };

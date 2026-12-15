@@ -1,0 +1,37 @@
+# FairyRule
+
+> Structured virtual dominance, goal-oriented coaching, and the FairyRealm companion app — led by Cat the Fairy from Switzerland in German, Swiss German, and English (consenting adults 18+ only).
+
+FairyRule offers calm, consistent, and respectful virtual guidance built around structure, presence, discipline, and care. Clients work with clear rules, structured tasks, audio guidance, and the browser-based FairyRealm App to deepen surrender or achieve concrete everyday goals (healthier living, overcoming porn addiction, household order, career focus, impulse control, and personal milestones).
+
+## Core Pages
+
+- [Homepage](https://www.fairyrule.com/): Full overview of philosophy, goals with BDSM, offerings, FairyRealm App demo, original audio, blog articles, onboarding process, and FAQ.
+- [About Cat the Fairy](https://www.fairyrule.com/about): Background, 15+ years of practice, languages (Swiss German, German, English), and virtual availability from Switzerland.
+- [Contact & Consultation](https://www.fairyrule.com/contact): Direct email (`cat@fairyrule.com`), phone/WhatsApp (`+41 76 707 50 05`), and the no-obligation initial consultation questionnaire.
+- [Terms of Use](https://www.fairyrule.com/terms): Scope of virtual guidance, 18+ consenting adult requirement, discretion, and non-medical disclaimer.
+- [Privacy Policy](https://www.fairyrule.com/privacy): Minimal data handling, no unnecessary third-party tracking, and local browser preferences.
+- [Imprint / Legal Notice](https://www.fairyrule.com/imprint): Responsible operator details for FairyRule / Cat the Fairy in Switzerland.
+
+## Offerings & Pricing
+
+- **01. Personalisierte Begleitung (Personalized Guidance)**: Close 1:1 guidance with a bespoke rulebook, daily exchange, tailored tasks, and FairyRealm App access. Tributes discussed openly in the initial consultation.
+- **02. Wochenprogramm (Weekly Program)**: Transparently priced at **30 CHF / week**. Includes 3 tailored tasks per calendar week, rules you can partly co-determine, weekly personal feedback, and FairyRealm App access (no daily chat exchange).
+- **03. Coaching**: Goal-focused coaching using pleasure control and BDSM as motivating accountability for healthier living, abstinence & porn addiction recovery, household order, career focus, and personal habits. Scope and tributes clarified in the consultation.
+
+## Companion App & Audio
+
+- [FairyRealm Web App](https://fairyrealmapp.ai.studio): Companion browser app organizing active rules, recurring tasks, and check-ins. Public demo credentials: `test@mail.com` / `test123`.
+- **Original Audio — „Der erste Befehl (Lass Dich fallen)“**: Authentic German voice sample by Cat the Fairy playable directly on the homepage.
+
+## Direct Contact
+
+- Email: `cat@fairyrule.com`
+- Phone & WhatsApp: `+41 76 707 50 05` (`https://wa.me/41767075005`)
+- Personal Profile & Consultation Form: `https://www.fairyrule.com/contact`
+
+## Agent & Machine-Readable Resources
+
+- [Full Markdown Knowledge Base](https://www.fairyrule.com/llms-full.txt): Complete bilingual German/English text of services, FAQs, articles, and policies.
+- [MCP Server Card (SEP-1649)](https://www.fairyrule.com/.well-known/mcp/server-card.json): Machine-readable Model Context Protocol discovery document and tool schema.
+- [Markdown Content Negotiation](https://www.fairyrule.com/): Send `Accept: text/markdown` to `/`, `/about`, `/contact`, `/terms`, `/privacy`, or `/imprint` to receive clean Markdown instead of HTML.

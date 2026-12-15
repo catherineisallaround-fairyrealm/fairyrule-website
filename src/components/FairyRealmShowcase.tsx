@@ -268,11 +268,17 @@ export const FairyRealmShowcase: React.FC = () => {
 
                 {activeTab === 'checkin' && (
                   <div className="space-y-6">
-                    <form onSubmit={handleCheckinSubmit} className="space-y-3 pb-6 border-b hairline">
+                    <form
+                      onSubmit={handleCheckinSubmit}
+                      toolname="submit_fairyrealm_preview_checkin"
+                      tooldescription="Add a sample check-in note with focus mood to the interactive FairyRealm App preview on fairyrule.com."
+                      className="space-y-3 pb-6 border-b hairline"
+                    >
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <label className="sm:col-span-1 block">
                           <span className="sr-only">{t.focusLabel}</span>
                           <select
+                            name="focus"
                             value={focusIndex}
                             onChange={(e) => setFocusIndex(Number(e.target.value))}
                             className="w-full px-3 py-2.5 text-sm bg-[#FAF9FC] border hairline rounded-sm text-[#1D162B] focus:border-[#5B21B6]"
@@ -288,6 +294,7 @@ export const FairyRealmShowcase: React.FC = () => {
                           <span className="sr-only">{t.checkinPlaceholder}</span>
                           <input
                             type="text"
+                            name="note"
                             value={checkinNote}
                             onChange={(e) => setCheckinNote(e.target.value)}
                             placeholder={t.checkinPlaceholder}

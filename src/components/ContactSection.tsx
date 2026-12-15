@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
-import { ArrowUpRight, Check, Copy, Mail, Phone } from 'lucide-react';
+import { Check, Copy, Mail, Phone } from 'lucide-react';
 import { CONTACT_INFO, getContent } from '../data/content';
 import { useLanguage } from '../i18n/LanguageContext';
+import { IntakeForm } from './IntakeForm';
 
 export const ContactSection: React.FC = () => {
   const { lang } = useLanguage();
   const t = getContent(lang).contact;
 
   const [copied, setCopied] = useState<'email' | 'phone' | null>(null);
-  const [formLoaded, setFormLoaded] = useState(false);
 
   const handleCopy = async (text: string, type: 'email' | 'phone') => {
     try {
@@ -26,7 +26,7 @@ export const ContactSection: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
           <div className="lg:col-span-4 lg:sticky lg:top-28">
             <p className="text-xs tracking-[0.14em] text-[#5B21B6] font-medium mb-3">{t.kicker}</p>
-            <h2 className="font-serif text-[34px] md:text-[42px] leading-[1.12] text-[#1D162B]">
+            <h2 className="font-serif text-[34px] md:text-[42px] leading-[1.12] text-[#1D162B] text-balance">
               {t.heading}
             </h2>
             <p className="mt-4 text-[15px] leading-[1.7] text-[#584F68]">{t.intro}</p>
@@ -43,7 +43,7 @@ export const ContactSection: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleCopy(CONTACT_INFO.email, 'email')}
-                  className="text-xs text-[#79708A] hover:text-[#1D162B] inline-flex items-center gap-1.5 shrink-0"
+                  className="text-xs text-[#79708A] hover:text-[#1D162B] inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
                   aria-label={t.copyEmailAria}
                 >
                   {copied === 'email' ? (
@@ -67,7 +67,7 @@ export const ContactSection: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleCopy(CONTACT_INFO.phoneDisplay, 'phone')}
-                  className="text-xs text-[#79708A] hover:text-[#1D162B] inline-flex items-center gap-1.5 shrink-0"
+                  className="text-xs text-[#79708A] hover:text-[#1D162B] inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
                   aria-label={t.copyPhoneAria}
                 >
                   {copied === 'phone' ? (
@@ -83,41 +83,7 @@ export const ContactSection: React.FC = () => {
           </div>
 
           <div className="lg:col-span-8">
-            <div className="bg-white border hairline-strong rounded-sm overflow-hidden">
-              <div className="px-6 py-4 border-b hairline bg-[#F6F3FB] flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <h3 className="font-serif text-[22px] leading-tight text-[#1D162B]">
-                    {t.formHeading}
-                  </h3>
-                  <p className="mt-0.5 text-xs text-[#584F68]">{t.formSubline}</p>
-                </div>
-                <a
-                  href={CONTACT_INFO.intakeFormDirectUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium bg-white text-[#5B21B6] border hairline-strong rounded-sm hover:bg-[#5B21B6] hover:text-white transition-colors whitespace-nowrap shrink-0"
-                >
-                  <span>{t.openNewTab}</span>
-                  <ArrowUpRight size={14} strokeWidth={1.7} />
-                </a>
-              </div>
-
-              <div className="relative bg-white min-h-[760px] md:min-h-[840px]">
-                {!formLoaded && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-white text-sm text-[#584F68]">
-                    {t.loadingForm}
-                  </div>
-                )}
-                <iframe
-                  src={CONTACT_INFO.intakeFormEmbedUrl}
-                  title={t.iframeTitle}
-                  onLoad={() => setFormLoaded(true)}
-                  className="w-full h-[760px] md:h-[840px] border-0 block"
-                >
-                  {t.loadingForm}
-                </iframe>
-              </div>
-            </div>
+            <IntakeForm />
           </div>
         </div>
       </div>

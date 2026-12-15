@@ -1,0 +1,12 @@
+# FairyRule (www.fairyrule.com) — Robots & Content Signals
+# Content Signals specify how automated agents and crawlers may use this site's content.
+
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+
+# Machine-readable agent discovery endpoints
+# llms.txt: https://www.fairyrule.com/llms.txt
+# MCP Server Card: https://www.fairyrule.com/.well-known/mcp/server-card.json
+
+Sitemap: https://www.fairyrule.com/sitemap.xml
