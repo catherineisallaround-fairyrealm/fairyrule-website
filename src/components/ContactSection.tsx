@@ -1,20 +1,54 @@
 import React, { useState } from 'react';
-import { Check, Copy, Mail, Phone } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, Mail, Phone } from 'lucide-react';
 import { CONTACT_INFO, getContent } from '../data/content';
 import { useLanguage } from '../i18n/LanguageContext';
 import { IntakeForm } from './IntakeForm';
+
+interface MessengerItem {
+  id: string;
+  label: string;
+  value: string;
+  href?: string;
+}
+
+const MESSENGERS: MessengerItem[] = [
+  {
+    id: 'telegram',
+    label: 'Telegram',
+    value: CONTACT_INFO.telegram,
+    href: CONTACT_INFO.telegramUrl,
+  },
+  {
+    id: 'teleguard',
+    label: 'TeleGuard ID',
+    value: CONTACT_INFO.teleguard,
+  },
+  {
+    id: 'threema',
+    label: 'Threema ID',
+    value: CONTACT_INFO.threema,
+    href: CONTACT_INFO.threemaUrl,
+  },
+  {
+    id: 'signal',
+    label: 'Signal',
+    value: CONTACT_INFO.signal,
+  },
+];
 
 export const ContactSection: React.FC = () => {
   const { lang } = useLanguage();
   const t = getContent(lang).contact;
 
-  const [copied, setCopied] = useState<'email' | 'phone' | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
 
-  const handleCopy = async (text: string, type: 'email' | 'phone') => {
+  const handleCopy = async (text: string, id: string) => {
     try {
       await navigator.clipboard.writeText(text);
-      setCopied(type);
-      window.setTimeout(() => setCopied(null), 1800);
+      setCopied(id);
+      window.setTimeout(() => {
+        setCopied((current) => (current === id ? null : current));
+      }, 1800);
     } catch {
       setCopied(null);
     }
@@ -45,6 +79,7 @@ export const ContactSection: React.FC = () => {
                   onClick={() => handleCopy(CONTACT_INFO.email, 'email')}
                   className="text-xs text-[#79708A] hover:text-[#1D162B] inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
                   aria-label={t.copyEmailAria}
+                  title={copied === 'email' ? t.copiedLabel : t.copyEmailAria}
                 >
                   {copied === 'email' ? (
                     <Check size={14} className="text-[#5B21B6]" />
@@ -69,6 +104,7 @@ export const ContactSection: React.FC = () => {
                   onClick={() => handleCopy(CONTACT_INFO.phoneDisplay, 'phone')}
                   className="text-xs text-[#79708A] hover:text-[#1D162B] inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
                   aria-label={t.copyPhoneAria}
+                  title={copied === 'phone' ? t.copiedLabel : t.copyPhoneAria}
                 >
                   {copied === 'phone' ? (
                     <Check size={14} className="text-[#5B21B6]" />
@@ -76,6 +112,65 @@ export const ContactSection: React.FC = () => {
                     <Copy size={14} />
                   )}
                 </button>
+              </div>
+
+              <div className="bg-white border hairline rounded-sm overflow-hidden">
+                <div className="px-4 py-2.5 border-b hairline bg-[#F4F1F8]/60">
+                  <p className="text-[11px] uppercase tracking-[0.14em] text-[#5B21B6] font-medium">
+                    {t.messengersHeading}
+                  </p>
+                </div>
+                <dl className="divide-y divide-[#1D162B]/10">
+                  {MESSENGERS.map((item) => {
+                    const isCopied = copied === item.id;
+                    const copyAria = `${t.copyAriaPrefix} ${item.label}`;
+                    return (
+                      <div
+                        key={item.id}
+                        className="px-4 py-3 flex items-center justify-between gap-3"
+                      >
+                        <div className="min-w-0">
+                          <dt className="text-[11px] tracking-[0.06em] text-[#79708A]">
+                            {item.label}
+                          </dt>
+                          <dd className="mt-0.5 text-sm font-mono font-medium tabular-nums text-[#1D162B] truncate">
+                            {item.href ? (
+                              <a
+                                href={item.href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 text-[#1D162B] hover:text-[#5B21B6] transition-colors max-w-full"
+                              >
+                                <span className="truncate">{item.value}</span>
+                                <ArrowUpRight
+                                  size={13}
+                                  strokeWidth={1.7}
+                                  className="text-[#5B21B6] shrink-0"
+                                />
+                              </a>
+                            ) : (
+                              <span>{item.value}</span>
+                            )}
+                          </dd>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => handleCopy(item.value, item.id)}
+                          className="text-xs text-[#79708A] hover:text-[#1D162B] inline-flex items-center gap-1 shrink-0 cursor-pointer p-1 -mr-1"
+                          aria-label={copyAria}
+                          title={isCopied ? t.copiedLabel : copyAria}
+                        >
+                          {isCopied ? (
+                            <Check size={14} className="text-[#5B21B6]" />
+                          ) : (
+                            <Copy size={14} />
+                          )}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </dl>
               </div>
             </div>
 

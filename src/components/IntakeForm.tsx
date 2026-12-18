@@ -79,6 +79,8 @@ const CONTACT_METHOD_OPTIONS: OptionItem[] = [
   { value: 'E-Mail', de: 'E-Mail', en: 'Email' },
   { value: 'WhatsApp', de: 'WhatsApp', en: 'WhatsApp' },
   { value: 'Telegram', de: 'Telegram', en: 'Telegram' },
+  { value: 'TeleGuard', de: 'TeleGuard', en: 'TeleGuard' },
+  { value: 'Threema', de: 'Threema', en: 'Threema' },
   { value: 'Signal', de: 'Signal', en: 'Signal' },
   { value: 'SMS', de: 'SMS', en: 'SMS' },
   { value: 'Telefon', de: 'Telefon', en: 'Phone' },

@@ -12,6 +12,12 @@ export const FAIRYRULE_DATA = {
     phoneDisplay: '+41 76 707 50 05',
     phoneHref: '+41767075005',
     whatsappUrl: 'https://wa.me/41767075005',
+    telegram: '@fairyrule',
+    telegramUrl: 'https://t.me/fairyrule',
+    teleguard: 'FBAGFQJRP',
+    threema: 'VP595KK4',
+    threemaUrl: 'https://threema.id/VP595KK4',
+    signal: 'fairyrule.25',
     consultationFormUrl: `${SITE_ORIGIN}/contact`,
     contactPageUrl: `${SITE_ORIGIN}/contact`,
   },
@@ -50,7 +56,7 @@ export const FAIRYRULE_DATA = {
         title: 'Coaching',
         price: 'Individuell (nach Thema & Umfang)',
         summary:
-          'Zielgerichtetes Coaching für gesünderes Leben, Abstinenz & Pornosucht-Überwindung, Haushaltsordnung, Karriere & Fokus sowie Gewohnheiten — mit Lustkontrolle und BDSM als wirksamem Werkzeug.',
+          'Zielgerichtetes Coaching für den Aufbau einer befriedigenden sexuellen Beziehung mit sich selbst (um Druck aus einer Partnerschaft ohne Außenbeziehungen zu nehmen), gesünderes Leben, Abstinenz & Pornosucht-Überwindung, Haushaltsordnung, Karriere & Fokus — mit Lustkontrolle und BDSM als wirksamem Werkzeug.',
         includesApp: true,
       },
     ],
@@ -76,7 +82,7 @@ export const FAIRYRULE_DATA = {
         title: 'Coaching',
         price: 'Individual (based on topic & scope)',
         summary:
-          'Goal-oriented life coaching for healthier living, abstinence & overcoming porn addiction, household order, career focus, and habits — using pleasure control and BDSM as motivating accountability.',
+          'Goal-oriented life coaching to learn fulfilling sexuality with yourself (taking pressure off a committed partnership without outside affairs), healthier living, abstinence & overcoming porn addiction, household order, career focus, and habits — using pleasure control and BDSM as motivating accountability.',
         includesApp: true,
       },
     ],
@@ -102,6 +108,26 @@ export const FAIRYRULE_DATA = {
         answer:
           'Diskretion ist selbstverständlich. Anfragen werden vertraulich behandelt und ausschließlich für die direkte Kommunikation mit dir genutzt.',
       },
+      {
+        question: 'Hilft das Coaching auch bei einer sexlosen oder einsamen Ehe?',
+        answer:
+          'Ja. Wenn Dein Partner nicht dieselben Vorlieben teilt oder wenig bis kein Interesse an Sexualität hat, Du aber bewusst in der Beziehung bleiben möchtest und Außenbeziehungen nicht infrage kommen, hilft eine klare sexuelle Struktur mit dem Aufbau einer guten, befriedigenden sexuellen Beziehung zu Dir selbst, den Druck aus der Paarbeziehung zu nehmen.',
+      },
+      {
+        question: 'Ich habe eine devote Neigung, aber kaum Erfahrung — passt FairyRule zu mir?',
+        answer:
+          'Ja. Viele Männer mit devoter Neigung suchen ruhige, respektvolle Online-Führung ohne Klischees, Strafen oder Demütigungen. Grenzen und Tempo klären wir unverbindlich im Erstgespräch.',
+      },
+      {
+        question: 'Domina gesucht: Für wen eignet sich eine Online-Domina bzw. virtuelle Begleitung als devoter Mann oder Sklave?',
+        answer:
+          'FairyRule richtet sich besonders an volljährige, devote Männer — ob Single oder verheiratet, beruflich stark gefordert, einsam oder in einer sexlosen Partnerschaft —, die eine niveauvolle, verlässliche Online-Domina aus der Schweiz suchen.',
+      },
+      {
+        question: 'Wie funktionieren Submission, Keuschhaltung, Orgasmuskontrolle und Tribute bei FairyRule?',
+        answer:
+          'Jede Begleitung — ob enge 1:1-Führung als devoter Mann bzw. Online-Sklave, Wochenprogramm (30 CHF/Woche) oder Coaching mit Keuschhaltung und Orgasmuskontrolle — wird vorab transparent im Erstgespräch vereinbart. Zahlungen erfolgen diskret per Überweisung, TWINT, Revolut oder PayPal (keine Kartenzahlung).',
+      },
     ],
     en: [
       {
@@ -122,6 +148,26 @@ export const FAIRYRULE_DATA = {
         question: 'How discreet are contact and personal data?',
         answer:
           'Discretion is guaranteed. Every inquiry is handled confidentially and used solely for direct communication with you.',
+      },
+      {
+        question: 'Can Coaching also help in a sexless or lonely marriage?',
+        answer:
+          'Yes. When your partner does not share your preferences or has little to no interest in shared sexuality — yet you want to remain in the relationship without outside affairs — building clear sexual structure and fulfilling sexuality with yourself helps take real pressure off your partnership.',
+      },
+      {
+        question: 'I have submissive inclinations with little experience — is FairyRule right for me?',
+        answer:
+          'Yes. Many men with submissive inclinations seek calm, respectful online guidance without clichés, punishments, or humiliation. Boundaries and pace are aligned openly in the initial consultation.',
+      },
+      {
+        question: 'Seeking an Online Dominatrix: Who is FairyRule best suited for as a submissive man?',
+        answer:
+          'FairyRule is tailored especially for consenting adult submissive men — single or married, carrying high professional responsibility, lonely, or in a sexless partnership — seeking a refined, dependable Online Dominatrix in Switzerland.',
+      },
+      {
+        question: 'How do submission, chastity, orgasm control, and tributes work at FairyRule?',
+        answer:
+          'Every arrangement — 1:1 guidance, Weekly Program (30 CHF/week), or Coaching with chastity and orgasm control — is agreed transparently in the initial consultation. Payments via bank transfer, TWINT, Revolut, or PayPal (no card payments).',
       },
     ],
   },
@@ -160,15 +206,19 @@ export const MARKDOWN_PAGES = {
 
 ### 03. Coaching
 - **Preis**: Individuell · Nach Thema & Umfang
-- Zielgerichtetes Coaching mit Lustkontrolle und BDSM als verbindlichem Antrieb für gesünderes Leben, Abstinenz/Pornosucht, Haushaltsordnung, Karriere & Gewohnheiten.
+- Zielgerichtetes Coaching mit Lustkontrolle und BDSM als verbindlichem Antrieb — u. a. zum bewussten Erlernen einer befriedigenden Sexualität mit sich selbst (um Druck aus einer bestehenden Paarbeziehung ohne Außenbeziehungen zu nehmen) sowie für gesünderes Leben, Abstinenz/Pornosucht, Haushaltsordnung, Karriere & Gewohnheiten.
 
 ## FairyRealm App
 - **URL**: https://fairyrealmapp.ai.studio
 - **Testzugang**: Benutzer \`test@mail.com\` · Passwort \`test123\`
 - Regeln, wiederkehrende Aufgaben und Check-ins diskret im Browser.
 
-## Audio & Blog
-- **Original-Audio**: „Der erste Befehl — Lass Dich fallen“ (Cat the Fairy)
+## Audio-Bibliothek, Mitgliedschaft & Personalisierte Audios
+- **Personalisierte Einzel-Audios (Direktversand, ca. 1 Monat Produktionszeit)**: Inkl. Vorgespräch zur Fantasie, Skript und Aufnahme — 15 Min. (150 CHF), 30 Min. (230 CHF), 45 Min. (390 CHF), 60 Min. (550 CHF).
+- **FairyRule Audio-Mitgliedschaft**: 40 CHF / Monat im geschützten Mitgliederbereich (${SITE_ORIGIN}/audios). Zahlung per Überweisung, TWINT, Revolut oder PayPal (keine Kartenzahlung).
+- **Original-Hörprobe**: „Der erste Befehl — Lass Dich fallen“ (Cat the Fairy)
+- **Blog**: Online Domina gesucht? Diskrete Submission für devote Männer — Single oder verheiratet
+- **Blog**: Sexlose Ehe & devote Neigung: Wie klare Struktur den Druck aus der Partnerschaft nimmt
 - **Blog**: Was erotische Hypnose wirklich ist — und was nicht
 - **Blog**: Konditionierte Aufmerksamkeit durch klare Rituale
 - **Blog**: Hingabe als bewusste Entscheidung
@@ -176,6 +226,10 @@ export const MARKDOWN_PAGES = {
 ## Kontakt & Erstgespräch
 - **E-Mail**: [cat@fairyrule.com](mailto:cat@fairyrule.com)
 - **Telefon & WhatsApp**: [+41 76 707 50 05](tel:+41767075005) (https://wa.me/41767075005)
+- **Telegram**: [@fairyrule](https://t.me/fairyrule)
+- **TeleGuard ID**: \`FBAGFQJRP\`
+- **Threema ID**: [VP595KK4](https://threema.id/VP595KK4)
+- **Signal**: \`fairyrule.25\`
 - **Fragebogen (Persönliches Profil)**: ${SITE_ORIGIN}/contact
 
 ## Wichtige Seiten
@@ -212,6 +266,10 @@ Zurück zur [Startseite](${SITE_ORIGIN}/) · [Kontakt](${SITE_ORIGIN}/contact) �
 ## Direkte Kontaktwege
 - **E-Mail**: [cat@fairyrule.com](mailto:cat@fairyrule.com)
 - **Telefon & WhatsApp**: [+41 76 707 50 05](tel:+41767075005) · https://wa.me/41767075005
+- **Telegram**: [@fairyrule](https://t.me/fairyrule)
+- **TeleGuard ID**: \`FBAGFQJRP\`
+- **Threema ID**: [VP595KK4](https://threema.id/VP595KK4)
+- **Signal**: \`fairyrule.25\`
 - **Profil-Fragebogen direkt auf der Website**: ${SITE_ORIGIN}/contact
 - **Standort**: Schweiz · Virtuell & weltweit
 
@@ -323,7 +381,7 @@ export const MCP_TOOLS = [
   {
     name: 'get_contact_info',
     description:
-      'Return Cat the Fairy’s direct contact details (email, phone/WhatsApp, consultation questionnaire URL, languages, and Switzerland/worldwide availability).',
+      'Return Cat the Fairy’s direct contact details (email, phone/WhatsApp, Telegram, TeleGuard, Threema, Signal, consultation questionnaire URL, languages, and Switzerland/worldwide availability).',
     inputSchema: {
       type: 'object',
       properties: {},

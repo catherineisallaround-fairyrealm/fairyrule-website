@@ -27,6 +27,12 @@ export const CONTACT_INFO = {
   email: 'cat@fairyrule.com',
   phoneDisplay: '+41 76 707 50 05',
   phoneHref: '+41767075005',
+  telegram: '@fairyrule',
+  telegramUrl: 'https://t.me/fairyrule',
+  teleguard: 'FBAGFQJRP',
+  threema: 'VP595KK4',
+  threemaUrl: 'https://threema.id/VP595KK4',
+  signal: 'fairyrule.25',
   appUrl: 'https://fairyrealmapp.ai.studio',
   intakeFormDirectUrl: 'https://www.fairyrule.com/contact',
   testEmail: 'test@mail.com',
@@ -138,6 +144,12 @@ export interface LocalizedContent {
     comparisonHeading: string;
     comparisonSubline: string;
     comparisonRows: ServiceComparisonRow[];
+    coachingFocus: {
+      kicker: string;
+      heading: string;
+      paragraphs: string[];
+      cta: string;
+    };
     pillars: ServicePillar[];
   };
   fairyRealm: {
@@ -215,6 +227,9 @@ export interface LocalizedContent {
     intro: string;
     copyEmailAria: string;
     copyPhoneAria: string;
+    messengersHeading: string;
+    copyAriaPrefix: string;
+    copiedLabel: string;
     locationNote: string;
     formHeading: string;
     formSubline: string;
@@ -242,6 +257,7 @@ const DE_CONTENT: LocalizedContent = {
       { href: '#fairyrealm', label: 'FairyRealm' },
       { href: '#ueber-mich', label: 'Über mich' },
       { href: '#einblicke', label: 'Einblicke' },
+      { href: '#audio-bereich', label: 'Audio-Login' },
     ],
     cta: 'Erstgespräch',
     ctaMobile: 'Erstgespräch anfragen',
@@ -351,7 +367,7 @@ const DE_CONTENT: LocalizedContent = {
         values: [
           'Enge, kontinuierliche 1:1-Führung',
           'Klare, planbare Wochenimpulse',
-          'Gesundheit, Abstinenz, Ordnung & Karriere',
+          'Gesundheit, Abstinenz, selbstbestimmte Sexualität, Ordnung & Karriere',
         ],
       },
       {
@@ -411,15 +427,24 @@ const DE_CONTENT: LocalizedContent = {
         summary:
           'Gezieltes Coaching für konkrete Lebensziele — mit Lustkontrolle und BDSM als wirksamem Antrieb.',
         details: [
+          'Befriedigende Sexualität mit sich selbst lernen & Paarbeziehung entlasten',
           'Gesünder leben, Abstinenz & Pornosucht überwinden',
           'Haushaltsordnung, Karriere, Fokus & Gewohnheiten',
           'Lustkontrolle & BDSM als verbindliches Werkzeug',
-          'Klare Zielvereinbarungen & ehrliche Reflexion',
         ],
         image: SITE_ASSETS.journalQuill,
         imageAlt: 'Gebundenes Notizbuch und Schreibfeder auf dunkler Seide',
       },
     ],
+    coachingFocus: {
+      kicker: '03. Coaching · Schwerpunkt Sexualität & Partnerschaft',
+      heading: 'Befriedigende Sexualität mit sich selbst lässt sich lernen',
+      paragraphs: [
+        'Eine wirklich erfüllende Sexualität mit sich selbst entsteht nicht einfach nebenbei — sie ist etwas, das man bewusst lernen, gestalten und kultivieren darf.',
+        'Gerade wenn Du in einer Partnerschaft lebst, in der Dein Gegenüber nicht dieselben Vorlieben teilt oder wenig bis gar kein Interesse an gemeinsamer Sexualität hat, Du aber bewusst in der Beziehung bleiben möchtest und Außenbeziehungen nicht infrage kommen, staut sich oft stiller Druck an. Eine klare sexuelle Struktur und der gezielte Aufbau einer guten, befriedigenden sexuellen Beziehung zu Dir selbst helfen genau dabei, diesen Druck aus der Paarbeziehung zu nehmen.',
+      ],
+      cta: 'Coaching vertraulich anfragen',
+    },
   },
   fairyRealm: {
     kicker: 'Die Begleit-App',
@@ -530,9 +555,9 @@ const DE_CONTENT: LocalizedContent = {
     heading: 'Cat the Fairy — konsequent, ruhig und mit Humor',
     portraitAlt: 'Cat the Fairy — Schwarz-Weiß-Porträt von FairyRule',
     paragraphs: [
-      'Ich lebe in der Schweiz, stehe fest im Leben und begleite seit über 15 Jahren Menschen, die sich in einer devoten Dynamik mehr Klarheit, Struktur und bewusste Führung wünschen.',
+      'Ich lebe in der Schweiz, stehe fest im Leben und begleite seit über 15 Jahren als Online-Domina vor allem devote Männer — ob Single oder in fester Ehe und Partnerschaft —, die sich in ihrer Submission mehr Klarheit, Struktur und bewusste Führung wünschen.',
       'Für mich bedeutet Führung nicht Lautstärke oder künstliche Strenge, sondern Verlässlichkeit, Aufmerksamkeit und ein feines Gespür dafür, wann Konsequenz gut tut — und wann ein ehrliches Lächeln genau das Richtige ist.',
-      'Ob über tägliche Check-ins, geführte Audios oder die FairyRealm App: Das Ziel ist immer ein ruhiger Rahmen, der zu deinem echten Leben passt.',
+      'Ob über tägliche Check-ins, geführte Audios oder die FairyRealm App: Das Ziel ist immer ein ruhiger, absolut diskreter Rahmen, der zu deinem echten Leben passt.',
     ],
     locationLabel: 'Standort',
     locationValue: 'Schweiz · Virtuell & weltweit',
@@ -623,6 +648,34 @@ const DE_CONTENT: LocalizedContent = {
           'Verlässlichkeit, Diskretion und ein trockener, ehrlicher Humor sind dabei das Fundament jeder längerfristigen Zusammenarbeit.',
         ],
       },
+      {
+        id: 'blog-sexlose-ehe',
+        category: 'blog',
+        title: 'Sexlose Ehe & devote Neigung: Wie klare Struktur den Druck aus der Partnerschaft nimmt',
+        meta: 'Blog · 5 Min. Lesezeit · Partnerschaft & Coaching',
+        excerpt:
+          'Wenn in einer festen Beziehung Nähe fehlt oder Vorlieben nicht geteilt werden, Außenbeziehungen aber nicht infrage kommen, hilft eine gute, geleitete Sexualität mit sich selbst.',
+        paragraphs: [
+          'Viele Menschen in langjährigen Ehen oder Partnerschaften kennen eine stille Einsamkeit: Man liebt den Menschen an seiner Seite, teilt Alltag, Familie und Verantwortung — doch die Sexualität ist eingeschlafen, oder die eigene devote Neigung findet im Miteinander keinen Platz.',
+          'Gleichzeitig kommt eine Trennung oder eine Außenbeziehung für viele aus Überzeugung nicht infrage. Wer diesen inneren Konflikt über Jahre verdrängt, spürt oft wachsende Frustration, Heimlichkeit oder stillen Druck gegenüber dem Partner.',
+          'Befriedigende Sexualität mit sich selbst ist nichts, das automatisch entsteht — sie lässt sich bewusst lernen. Durch klare sexuelle Struktur, achtsame Impulse, bewusste Rituale und diskrete Online-Führung baust Du eine erfüllende, würdevolle Beziehung zu Deiner eigenen Lust auf.',
+          'Das Ergebnis entlastet häufig beide Seiten: Der Erwartungsdruck in der Paarbeziehung sinkt spürbar, während Du Deine devote Veranlagung respektvoll, diskret und ganz ohne Fremdgehen leben darfst.',
+        ],
+      },
+      {
+        id: 'blog-domina-gesucht',
+        category: 'blog',
+        title: 'Online Domina gesucht? Diskrete Submission für devote Männer — Single oder verheiratet',
+        meta: 'Blog · 5 Min. Lesezeit · Submission & Führung',
+        excerpt:
+          'Warum beruflich erfolgreiche, devote Männer in einsamen oder sexlosen Lebensphasen gezielt nach einer niveauvollen, verlässlichen Online-Domina suchen.',
+        paragraphs: [
+          'Wer im Beruf Entscheidungen trifft, Unternehmen führt oder wirtschaftlich fest im Leben steht, trägt tagsüber viel Verantwortung. Gerade unter diesen Männern ist die Sehnsucht nach bewusster Submission — nach einer klaren, ruhigen Online-Domina, bei der man als devoter Mann oder Sklave wirklich loslassen darf — überraschend weit verbreitet.',
+          'Doch die Suche unter dem Stichwort „Domina gesucht“ endet oft in Enttäuschung: laute Klischees, oberflächliche Inszenierungen oder fehlende Verlässlichkeit passen nicht zu einem kultivierten, diskreten Lebensstil. Ob als beruflich stark eingespannter Single, der sich nach echter weiblicher Präsenz sehnt, oder als verheirateter Mann in einer einsamen, sexlosen Ehe — entscheidend sind Vertrauen, Niveau und absolute Diskretion.',
+          'Bei FairyRule entsteht Submission nicht durch Härte um ihrer selbst willen, sondern durch verbindliche Regeln, aufmerksame Führung, Keuschhaltung oder Orgasmuskontrolle nach Absprache und transparente Tribute. Alles bleibt klar strukturiert — unterstützt durch persönliche Rückmeldungen, exklusive Audios und die diskrete FairyRealm App.',
+          'So entsteht ein verlässlicher Raum im eigenen Alltag, in dem deine devote Seite endlich gesehen, ernst genommen und dauerhaft begleitet wird — ganz ohne Risiko für Beruf, Ruf oder Familie.',
+        ],
+      },
     ],
   },
   process: {
@@ -677,16 +730,43 @@ const DE_CONTENT: LocalizedContent = {
         answer:
           'Diskretion ist selbstverständlich. Anfragen werden vertraulich behandelt und ausschließlich für die direkte Kommunikation mit dir genutzt.',
       },
+      {
+        id: 'f5',
+        question: 'Hilft das Coaching auch bei einer sexlosen oder einsamen Ehe?',
+        answer:
+          'Ja. Wenn Dein Partner nicht dieselben Vorlieben teilt oder wenig bis gar kein Interesse an gemeinsamer Sexualität hat, Du aber bewusst in der Beziehung bleiben möchtest und Außenbeziehungen nicht infrage kommen, bauen wir gemeinsam eine klare sexuelle Struktur und eine erfüllende sexuelle Beziehung zu Dir selbst auf — das nimmt spürbar Druck aus der Paarbeziehung.',
+      },
+      {
+        id: 'f6',
+        question: 'Ich habe eine devote Neigung, aber kaum Erfahrung — passt FairyRule zu mir?',
+        answer:
+          'Ja. Viele Männer mit devoter Neigung suchen keine oberflächlichen Klischees, Strafen oder Demütigungen, sondern ruhige, respektvolle und verlässliche Online-Führung. Wir klären Deine Wünsche, Grenzen und Dein Tempo ganz unverbindlich im Erstgespräch.',
+      },
+      {
+        id: 'f7',
+        question: 'Domina gesucht: Für wen eignet sich eine Online-Domina bzw. virtuelle Begleitung als devoter Mann oder Sklave?',
+        answer:
+          'FairyRule richtet sich besonders an volljährige, devote Männer — ob Single oder verheiratet, beruflich stark gefordert, einsam oder in einer sexlosen Partnerschaft —, die eine niveauvolle, verlässliche Online-Domina aus der Schweiz suchen. Statt oberflächlicher Klischees stehen bewusste Submission, klare Regeln, Diskretion und echte Präsenz im Vordergrund.',
+      },
+      {
+        id: 'f8',
+        question: 'Wie funktionieren Submission, Keuschhaltung, Orgasmuskontrolle und Tribute bei FairyRule?',
+        answer:
+          'Jede Begleitung — ob enge 1:1-Führung als devoter Mann bzw. Online-Sklave, Wochenprogramm (30 CHF/Woche) oder Coaching mit Keuschhaltung und Orgasmuskontrolle — wird vorab transparent im Erstgespräch vereinbart. Zahlungen erfolgen diskret per Überweisung, TWINT, Revolut oder PayPal (keine Kartenzahlung).',
+      },
     ],
   },
   contact: {
     kicker: 'Kontakt',
     heading: 'Erstgespräch & direkter Kontakt',
     intro:
-      'Fülle den Fragebogen für das unverbindliche Erstgespräch direkt hier aus — Diskretion und Respekt sind selbstverständlich. Alternativ erreichst du mich jederzeit direkt per E-Mail oder Telefon/WhatsApp.',
+      'Fülle den Fragebogen für das unverbindliche Erstgespräch direkt hier aus — Diskretion und Respekt sind selbstverständlich. Alternativ erreichst du mich jederzeit direkt per E-Mail, Telefon/WhatsApp oder über diskrete Messenger.',
     copyEmailAria: 'E-Mail-Adresse kopieren',
     copyPhoneAria: 'Telefonnummer kopieren',
-    locationNote: 'Telefon & WhatsApp · Schweiz · Virtuell & weltweit',
+    messengersHeading: 'Diskrete Messenger',
+    copyAriaPrefix: 'Kopieren:',
+    copiedLabel: 'Kopiert',
+    locationNote: 'E-Mail, Telefon & Messenger · Schweiz · Virtuell & weltweit',
     formHeading: 'Fragebogen für das Erstgespräch',
     formSubline: 'Unverbindlich · Direkt an Cat the Fairy übermittelt',
     openNewTab: 'In neuem Tab öffnen',
@@ -725,6 +805,7 @@ const EN_CONTENT: LocalizedContent = {
       { href: '#fairyrealm', label: 'FairyRealm' },
       { href: '#ueber-mich', label: 'About Me' },
       { href: '#einblicke', label: 'Insights' },
+      { href: '#audio-bereich', label: 'Audio Login' },
     ],
     cta: 'Consultation',
     ctaMobile: 'Request Consultation',
@@ -834,7 +915,7 @@ const EN_CONTENT: LocalizedContent = {
         values: [
           'Close, continuous 1:1 leadership',
           'Predictable weekly accountability',
-          'Health, abstinence, order & career',
+          'Health, abstinence, fulfilling self-sexuality, order & career',
         ],
       },
       {
@@ -894,15 +975,24 @@ const EN_CONTENT: LocalizedContent = {
         summary:
           'Focused coaching for real-life goals — using pleasure control and BDSM as motivating accountability.',
         details: [
+          'Learn fulfilling self-sexuality & relieve relationship pressure',
           'Healthier living, abstinence & porn addiction',
           'Household order, career focus & daily habits',
           'Pleasure control & BDSM as effective drive',
-          'Clear milestones & grounded reflection',
         ],
         image: SITE_ASSETS.journalQuill,
         imageAlt: 'Bound leather notebook and feather quill on dark silk',
       },
     ],
+    coachingFocus: {
+      kicker: '03. Coaching · Focus on Sexuality & Partnership',
+      heading: 'Fulfilling sexuality with yourself is something you can learn',
+      paragraphs: [
+        'Truly satisfying sexuality with yourself does not simply happen on its own — it is something that can be consciously learned, shaped, and cultivated.',
+        'Especially when you are in a partnership where your partner does not share the same preferences or has little to no interest in shared sexuality — yet you want to stay in the relationship and outside relationships are out of the question — quiet pressure builds up. A clear sexual structure and developing a good, fulfilling sexual relationship with yourself can help take that pressure off your partnership.',
+      ],
+      cta: 'Inquire confidentially about Coaching',
+    },
   },
   fairyRealm: {
     kicker: 'The Companion App',
@@ -1013,9 +1103,9 @@ const EN_CONTENT: LocalizedContent = {
     heading: 'Cat the Fairy — consistent, calm, and humorous',
     portraitAlt: 'Cat the Fairy — monochrome editorial portrait',
     paragraphs: [
-      'I live in Switzerland, stand firmly in life, and have spent over 15 years guiding people who seek greater clarity, structure, and intentional leadership within a submissive dynamic.',
+      'I live in Switzerland, stand firmly in life, and have spent over 15 years as an Online Dominatrix guiding submissive men — whether single or in a committed marriage — who seek greater clarity, structure, and intentional leadership in their submission.',
       'To me, dominance is never about loudness or artificial harshness — it is about reliability, attentiveness, and a sharp instinct for when consistency serves you best, and when a dry smile does even more.',
-      'Whether through daily check-ins, guided audio, or the FairyRealm App, the aim is always a calm framework that fits naturally into your real life.',
+      'Whether through daily check-ins, guided audio, or the FairyRealm App, the aim is always a calm, discreet framework that fits naturally into your real life.',
     ],
     locationLabel: 'Location',
     locationValue: 'Switzerland · Virtual & worldwide',
@@ -1106,6 +1196,34 @@ const EN_CONTENT: LocalizedContent = {
           'Reliability, discretion, and dry, honest humor form the foundation of every lasting dynamic.',
         ],
       },
+      {
+        id: 'blog-sexlose-ehe',
+        category: 'blog',
+        title: 'Sexless marriage & submissive desires: How clear structure relieves relationship pressure',
+        meta: 'Blog · 5 min read · Partnership & Coaching',
+        excerpt:
+          'When intimacy fades or preferences differ in a committed partnership and outside affairs are not an option, learning fulfilling self-sexuality can bring lasting relief.',
+        paragraphs: [
+          'Many people in long-term marriages or partnerships experience a quiet loneliness: you care deeply about your partner and share life and responsibilities, yet shared sexuality has faded — or your submissive inclinations have no room in the relationship.',
+          'At the same time, leaving the marriage or having an affair is simply not an option. Suppressing that tension for years often creates quiet resentment, guilt, or unspoken pressure on your partner.',
+          'Truly fulfilling sexuality with yourself is not automatic — it is something you can consciously learn. Through clear sexual structure, thoughtful rituals, and discreet online guidance, you cultivate a grounded, satisfying relationship with your own desire.',
+          'The effect often relieves both partners: unspoken expectations inside the marriage soften, while you honor your submissive side respectfully, privately, and completely online.',
+        ],
+      },
+      {
+        id: 'blog-domina-gesucht',
+        category: 'blog',
+        title: 'Seeking an Online Dominatrix? Discreet submission for submissive men — single or married',
+        meta: 'Blog · 5 min read · Submission & Leadership',
+        excerpt:
+          'Why accomplished, submissive men — single, lonely, or in a sexless marriage — seek a dependable, refined Online Dominatrix in Switzerland.',
+        paragraphs: [
+          'Men who lead teams, run businesses, or carry substantial daily responsibility often crave the exact opposite in private: conscious submission to a calm, dependable Online Dominatrix where letting go feels safe and earned.',
+          'Yet searching for an online mistress or submissive dynamic often leads to loud clichés, shallow theatrics, or inconsistency that simply do not fit a refined, discreet lifestyle. Whether you are a busy single man feeling quiet loneliness or a married man navigating a sexless relationship, reliability and discretion matter most.',
+          'At FairyRule, submission is built through clear agreements, attentive leadership, optional chastity or orgasm control, and transparent tributes — supported by personal feedback, bespoke audios, and the discreet FairyRealm App.',
+          'The result is a grounded, private space inside your real life where your submissive nature is respected, guided, and held consistently — without ever compromising your career, reputation, or family.',
+        ],
+      },
     ],
   },
   process: {
@@ -1160,16 +1278,43 @@ const EN_CONTENT: LocalizedContent = {
         answer:
           'Discretion is a given. Every inquiry is handled confidentially and used solely for direct communication with you.',
       },
+      {
+        id: 'f5',
+        question: 'Can Coaching also help in a sexless or lonely marriage?',
+        answer:
+          'Yes. When your partner does not share your preferences or has little to no interest in shared sexuality — yet you want to remain committed without outside affairs — building clear sexual structure and a fulfilling sexual relationship with yourself helps take real pressure off your partnership.',
+      },
+      {
+        id: 'f6',
+        question: 'I have submissive inclinations with little experience — is FairyRule right for me?',
+        answer:
+          'Yes. Many men exploring submissive desires are not looking for clichés, punishments, or humiliation, but for calm, respectful, dependable online guidance. We clarify your boundaries, pace, and wishes with no obligation in the initial consultation.',
+      },
+      {
+        id: 'f7',
+        question: 'Seeking an Online Dominatrix: Who is FairyRule best suited for as a submissive man?',
+        answer:
+          'FairyRule is tailored especially for consenting adult submissive men — whether single or married, carrying high professional responsibility, feeling lonely, or living in a sexless partnership — who want a refined, dependable Online Dominatrix based in Switzerland. Conscious submission, clear rules, discretion, and genuine presence come first.',
+      },
+      {
+        id: 'f8',
+        question: 'How do submission, chastity, orgasm control, and tributes work at FairyRule?',
+        answer:
+          'Every arrangement — whether close 1:1 online guidance, the Weekly Program (30 CHF/week), or Coaching with chastity and orgasm control — is agreed transparently in the initial consultation. Payments are handled discreetly via bank transfer, TWINT, Revolut, or PayPal (no card payments).',
+      },
     ],
   },
   contact: {
     kicker: 'Contact',
     heading: 'Consultation & direct contact',
     intro:
-      'Complete the consultation questionnaire directly here (you are welcome to reply in English or German) — discretion and respect are guaranteed. You can also reach me directly via email or phone/WhatsApp.',
+      'Complete the consultation questionnaire directly here (you are welcome to reply in English or German) — discretion and respect are guaranteed. You can also reach me directly via email, phone/WhatsApp, or discreet messengers.',
     copyEmailAria: 'Copy email address',
     copyPhoneAria: 'Copy phone number',
-    locationNote: 'Phone & WhatsApp · Switzerland · Virtual & worldwide',
+    messengersHeading: 'Discreet Messengers',
+    copyAriaPrefix: 'Copy',
+    copiedLabel: 'Copied',
+    locationNote: 'Email, Phone & Messengers · Switzerland · Virtual & worldwide',
     formHeading: 'Initial Consultation Questionnaire',
     formSubline: 'No obligation · Sent directly to Cat the Fairy (English or German welcome)',
     openNewTab: 'Open in new tab',

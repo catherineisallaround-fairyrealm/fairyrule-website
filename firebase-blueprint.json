@@ -1,0 +1,433 @@
+{
+  "entities": {
+    "AudioProduct": {
+      "title": "AudioProduct",
+      "description": "Public catalog entry for a FairyRule audio product (metadata, pricing, preview URL, single-purchase checkout link). Paid full stream URLs are isolated in the private/media subdocument.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Display title of the audio recording."
+        },
+        "subtitle": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Optional subtitle or short framing line."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Detailed description shown on the storefront card."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["hypnose", "befehle", "rituale", "entspannung", "sonstiges"],
+          "description": "Audio category."
+        },
+        "durationLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "description": "Human-readable runtime label (e.g. '14:20 Min.')."
+        },
+        "priceChf": {
+          "type": "number",
+          "description": "Single-purchase price in CHF (0 for free sample, max 5000)."
+        },
+        "includedInMembership": {
+          "type": "boolean",
+          "description": "Whether active membership subscribers automatically unlock this audio."
+        },
+        "isFreePreview": {
+          "type": "boolean",
+          "description": "Whether this audio is freely playable without purchase or membership."
+        },
+        "previewAudioUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Optional short public teaser URL."
+        },
+        "checkoutUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Optional external payment link (Stripe Payment Link, Digistore24, etc.) for single purchase."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether this product is visible to visitors."
+        },
+        "sortOrder": {
+          "type": "integer",
+          "description": "Display ordering index (0..9999)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "title",
+        "subtitle",
+        "description",
+        "category",
+        "durationLabel",
+        "priceChf",
+        "includedInMembership",
+        "isFreePreview",
+        "previewAudioUrl",
+        "checkoutUrl",
+        "published",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AudioPrivateMedia": {
+      "title": "AudioPrivateMedia",
+      "description": "Paywall-protected full audio URL and private listening notes, stored strictly in a subcollection document only readable by entitled buyers, active members, or admins.",
+      "type": "object",
+      "properties": {
+        "audioId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Parent AudioProduct document ID."
+        },
+        "fullAudioUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500,
+          "description": "Full audio stream URL or site audio asset path."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1500,
+          "description": "Private listening instructions or ritual notes for buyers/members."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": ["audioId", "fullAudioUrl", "notes", "updatedAt"]
+    },
+    "StorePaywallSettings": {
+      "title": "StorePaywallSettings",
+      "description": "Public storefront settings for the FairyRule Audio Membership (Abo) pricing, checkout link, and payment instructions.",
+      "type": "object",
+      "properties": {
+        "membershipTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "membershipSubtitle": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "membershipPriceChf": {
+          "type": "number"
+        },
+        "membershipInterval": {
+          "type": "string",
+          "enum": ["monthly", "quarterly", "yearly"]
+        },
+        "membershipCheckoutUrl": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "paymentNoteDe": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "paymentNoteEn": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "membershipTitle",
+        "membershipSubtitle",
+        "membershipPriceChf",
+        "membershipInterval",
+        "membershipCheckoutUrl",
+        "paymentNoteDe",
+        "paymentNoteEn",
+        "updatedAt"
+      ]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private member account profile (PII isolated strictly to owner and admin).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "displayName", "createdAt", "updatedAt"]
+    },
+    "Membership": {
+      "title": "Membership",
+      "description": "Admin-managed subscription/membership record unlocking all membership-included audios for a user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "plan": {
+          "type": "string",
+          "enum": ["monthly", "quarterly", "yearly", "vip"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "paused", "cancelled", "expired"]
+        },
+        "validUntil": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^(|[0-9]{4}-[0-9]{2}-[0-9]{2})$"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "email",
+        "plan",
+        "status",
+        "validUntil",
+        "note",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AudioEntitlement": {
+      "title": "AudioEntitlement",
+      "description": "Admin-managed single-purchase entitlement granting a user access to a specific AudioProduct's private media.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "audioId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "revoked"]
+        },
+        "grantType": {
+          "type": "string",
+          "enum": ["single_purchase", "gift", "coaching_bonus"]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "audioId",
+        "status",
+        "grantType",
+        "note",
+        "grantedAt",
+        "updatedAt"
+      ]
+    },
+    "PurchaseRequest": {
+      "title": "PurchaseRequest",
+      "description": "Member-submitted purchase or unlock request (for single audio purchase or membership) reviewed and approved by the admin.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "userName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["single_audio", "membership", "custom_audio"]
+        },
+        "audioId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^(|[a-zA-Z0-9_\\-]+)$"
+        },
+        "itemTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "amountChf": {
+          "type": "number"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["twint", "bank_transfer", "revolut", "paypal"]
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "declined"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "userEmail",
+        "userName",
+        "kind",
+        "audioId",
+        "itemTitle",
+        "amountChf",
+        "paymentMethod",
+        "message",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted admin allowlist document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/audioProducts/{audioId}": {
+      "schema": { "$ref": "#/entities/AudioProduct" },
+      "description": "Public catalog of FairyRule audio products (metadata, pricing, preview URL, checkout URL)."
+    },
+    "/audioProducts/{audioId}/private/media": {
+      "schema": { "$ref": "#/entities/AudioPrivateMedia" },
+      "description": "Paywall-protected full audio stream URL and private listening notes."
+    },
+    "/storeSettings/paywall": {
+      "schema": { "$ref": "#/entities/StorePaywallSettings" },
+      "description": "Public membership pricing, checkout URL, and bilingual payment notes."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private member account profile isolated to owner and admin."
+    },
+    "/users/{userId}/entitlements/{audioId}": {
+      "schema": { "$ref": "#/entities/AudioEntitlement" },
+      "description": "Admin-granted single-audio purchase entitlements per user."
+    },
+    "/memberships/{userId}": {
+      "schema": { "$ref": "#/entities/Membership" },
+      "description": "Admin-managed audio membership (Abo) status per user."
+    },
+    "/purchaseRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/PurchaseRequest" },
+      "description": "Purchase and unlock requests submitted by logged-in members for admin review."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted admin role records keyed by Firebase Auth UID."
+    }
+  }
+}

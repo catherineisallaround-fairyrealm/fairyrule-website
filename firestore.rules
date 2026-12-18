@@ -1,0 +1,366 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Global Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'catherineisallaround@gmail.com' ||
+        request.auth.token.email == 'cat@fairyrule.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function hasActiveMembership(uid) {
+      return exists(/databases/$(database)/documents/memberships/$(uid)) &&
+        get(/databases/$(database)/documents/memberships/$(uid)).data.status == 'active';
+    }
+
+    function hasActiveEntitlement(uid, audioId) {
+      return exists(/databases/$(database)/documents/users/$(uid)/entitlements/$(audioId)) &&
+        get(/databases/$(database)/documents/users/$(uid)/entitlements/$(audioId)).data.status == 'active';
+    }
+
+    // 3. Entity Validation Blueprints (Anti-Update-Gap)
+    function isValidAudioProduct(data) {
+      return data.keys().hasAll([
+        'title', 'subtitle', 'description', 'category', 'durationLabel',
+        'priceChf', 'includedInMembership', 'isFreePreview',
+        'previewAudioUrl', 'checkoutUrl', 'published', 'sortOrder',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'title', 'subtitle', 'description', 'category', 'durationLabel',
+        'priceChf', 'includedInMembership', 'isFreePreview',
+        'previewAudioUrl', 'checkoutUrl', 'published', 'sortOrder',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+      data.subtitle is string && data.subtitle.size() <= 200 &&
+      data.description is string && data.description.size() >= 1 && data.description.size() <= 2000 &&
+      data.category is string && data.category in ['hypnose', 'befehle', 'rituale', 'entspannung', 'sonstiges'] &&
+      data.durationLabel is string && data.durationLabel.size() >= 1 && data.durationLabel.size() <= 24 &&
+      data.priceChf is number && data.priceChf >= 0 && data.priceChf <= 5000 &&
+      data.includedInMembership is bool &&
+      data.isFreePreview is bool &&
+      data.previewAudioUrl is string && data.previewAudioUrl.size() <= 1000 &&
+      data.checkoutUrl is string && data.checkoutUrl.size() <= 1000 &&
+      data.published is bool &&
+      data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 9999 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidAudioPrivateMedia(data, audioId) {
+      return data.keys().hasAll(['audioId', 'fullAudioUrl', 'notes', 'updatedAt']) &&
+      data.keys().hasOnly(['audioId', 'fullAudioUrl', 'notes', 'updatedAt']) &&
+      data.audioId is string && data.audioId == audioId && isValidId(data.audioId) &&
+      data.fullAudioUrl is string && data.fullAudioUrl.size() >= 1 && data.fullAudioUrl.size() <= 1500 &&
+      data.notes is string && data.notes.size() <= 1500 &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidStorePaywallSettings(data) {
+      return data.keys().hasAll([
+        'membershipTitle', 'membershipSubtitle', 'membershipPriceChf',
+        'membershipInterval', 'membershipCheckoutUrl',
+        'paymentNoteDe', 'paymentNoteEn', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'membershipTitle', 'membershipSubtitle', 'membershipPriceChf',
+        'membershipInterval', 'membershipCheckoutUrl',
+        'paymentNoteDe', 'paymentNoteEn', 'updatedAt'
+      ]) &&
+      data.membershipTitle is string && data.membershipTitle.size() >= 1 && data.membershipTitle.size() <= 120 &&
+      data.membershipSubtitle is string && data.membershipSubtitle.size() <= 300 &&
+      data.membershipPriceChf is number && data.membershipPriceChf >= 0 && data.membershipPriceChf <= 5000 &&
+      data.membershipInterval is string && data.membershipInterval in ['monthly', 'quarterly', 'yearly'] &&
+      data.membershipCheckoutUrl is string && data.membershipCheckoutUrl.size() <= 1000 &&
+      data.paymentNoteDe is string && data.paymentNoteDe.size() <= 1000 &&
+      data.paymentNoteEn is string && data.paymentNoteEn.size() <= 1000 &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'createdAt', 'updatedAt']) &&
+      data.keys().hasOnly(['uid', 'email', 'displayName', 'createdAt', 'updatedAt']) &&
+      data.uid is string && data.uid == userId && isValidId(data.uid) &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+      data.displayName is string && data.displayName.size() <= 120 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidMembership(data, userId) {
+      return data.keys().hasAll(['userId', 'email', 'plan', 'status', 'validUntil', 'note', 'createdAt', 'updatedAt']) &&
+      data.keys().hasOnly(['userId', 'email', 'plan', 'status', 'validUntil', 'note', 'createdAt', 'updatedAt']) &&
+      data.userId is string && data.userId == userId && isValidId(data.userId) &&
+      data.email is string && data.email.size() <= 254 &&
+      data.plan is string && data.plan in ['monthly', 'quarterly', 'yearly', 'vip'] &&
+      data.status is string && data.status in ['active', 'paused', 'cancelled', 'expired'] &&
+      data.validUntil is string && data.validUntil.size() <= 32 && data.validUntil.matches('^(|[0-9]{4}-[0-9]{2}-[0-9]{2})$') &&
+      data.note is string && data.note.size() <= 400 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidAudioEntitlement(data, userId, audioId) {
+      return data.keys().hasAll(['userId', 'audioId', 'status', 'grantType', 'note', 'grantedAt', 'updatedAt']) &&
+      data.keys().hasOnly(['userId', 'audioId', 'status', 'grantType', 'note', 'grantedAt', 'updatedAt']) &&
+      data.userId is string && data.userId == userId && isValidId(data.userId) &&
+      data.audioId is string && data.audioId == audioId && isValidId(data.audioId) &&
+      data.status is string && data.status in ['active', 'revoked'] &&
+      data.grantType is string && data.grantType in ['single_purchase', 'gift', 'coaching_bonus'] &&
+      data.note is string && data.note.size() <= 300 &&
+      data.grantedAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidPurchaseRequest(data) {
+      return data.keys().hasAll([
+        'userId', 'userEmail', 'userName', 'kind', 'audioId',
+        'itemTitle', 'amountChf', 'paymentMethod', 'message',
+        'status', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'userId', 'userEmail', 'userName', 'kind', 'audioId',
+        'itemTitle', 'amountChf', 'paymentMethod', 'message',
+        'status', 'createdAt', 'updatedAt'
+      ]) &&
+      data.userId is string && isValidId(data.userId) &&
+      data.userEmail is string && data.userEmail.size() >= 3 && data.userEmail.size() <= 254 &&
+      data.userName is string && data.userName.size() <= 120 &&
+      data.kind is string && data.kind in ['single_audio', 'membership', 'custom_audio'] &&
+      data.audioId is string && data.audioId.size() <= 128 && (
+        (data.kind in ['membership', 'custom_audio'] && data.audioId == '') ||
+        (data.kind == 'single_audio' && isValidId(data.audioId))
+      ) &&
+      data.itemTitle is string && data.itemTitle.size() >= 1 && data.itemTitle.size() <= 160 &&
+      data.amountChf is number && data.amountChf >= 0 && data.amountChf <= 5000 &&
+      data.paymentMethod is string && data.paymentMethod in ['twint', 'bank_transfer', 'revolut', 'paypal'] &&
+      data.message is string && data.message.size() <= 600 &&
+      data.status is string && data.status in ['pending', 'approved', 'declined'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['email', 'createdAt']) &&
+      data.keys().hasOnly(['email', 'createdAt']) &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+      data.createdAt is timestamp;
+    }
+
+    // 4. Collection Rules
+
+    // Public catalog of audio products (paid URLs excluded)
+    match /audioProducts/{audioId} {
+      allow get: if isValidId(audioId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isSignedIn() && isValidId(audioId) && isValidAudioProduct(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isSignedIn() && isValidId(audioId) && isValidAudioProduct(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'subtitle', 'description', 'category', 'durationLabel',
+          'priceChf', 'includedInMembership', 'isFreePreview',
+          'previewAudioUrl', 'checkoutUrl', 'published', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isValidId(audioId) && isAdmin();
+
+      // Master Gate: Paywall-protected full audio stream
+      match /private/media {
+        allow get: if isValidId(audioId) && (
+          isAdmin() || (
+            exists(/databases/$(database)/documents/audioProducts/$(audioId)) &&
+            get(/databases/$(database)/documents/audioProducts/$(audioId)).data.published == true && (
+              get(/databases/$(database)/documents/audioProducts/$(audioId)).data.isFreePreview == true || (
+                isVerified() && (
+                  (
+                    get(/databases/$(database)/documents/audioProducts/$(audioId)).data.includedInMembership == true &&
+                    hasActiveMembership(request.auth.uid)
+                  ) ||
+                  hasActiveEntitlement(request.auth.uid, audioId)
+                )
+              )
+            )
+          )
+        );
+        allow list: if false;
+        allow create: if isSignedIn() && isValidId(audioId) && isValidAudioPrivateMedia(incoming(), audioId) &&
+          incoming().updatedAt == request.time &&
+          isAdmin() && (
+            exists(/databases/$(database)/documents/audioProducts/$(audioId)) ||
+            existsAfter(/databases/$(database)/documents/audioProducts/$(audioId))
+          );
+        allow update: if isSignedIn() && isValidId(audioId) && isValidAudioPrivateMedia(incoming(), audioId) &&
+          incoming().audioId == existing().audioId &&
+          incoming().updatedAt == request.time &&
+          isAdmin() &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['fullAudioUrl', 'notes', 'updatedAt']);
+        allow delete: if isValidId(audioId) && isAdmin();
+      }
+    }
+
+    // Storefront membership configuration
+    match /storeSettings/paywall {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isSignedIn() && isValidStorePaywallSettings(incoming()) &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isSignedIn() && isValidStorePaywallSettings(incoming()) &&
+        incoming().updatedAt == request.time &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'membershipTitle', 'membershipSubtitle', 'membershipPriceChf',
+          'membershipInterval', 'membershipCheckoutUrl',
+          'paymentNoteDe', 'paymentNoteEn', 'updatedAt'
+        ]);
+      allow delete: if isAdmin();
+    }
+
+    // Private member profiles (PII strictly isolated to owner + admin)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerified() && isValidId(userId) && isValidUserProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            isOwner(userId) &&
+            incoming().email == request.auth.token.email
+          )
+        );
+      allow update: if isSignedIn() && isValidId(userId) && isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'updatedAt'])) ||
+          (
+            isOwner(userId) &&
+            isVerified() &&
+            incoming().email == existing().email &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+
+      // Single-audio purchase entitlements (Admin-controlled only)
+      match /entitlements/{audioId} {
+        allow get: if isValidId(userId) && isValidId(audioId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && (
+          isAdmin() || (isOwner(userId) && resource.data.userId == request.auth.uid)
+        );
+        allow create: if isSignedIn() && isValidId(userId) && isValidId(audioId) &&
+          isValidAudioEntitlement(incoming(), userId, audioId) &&
+          incoming().grantedAt == request.time &&
+          incoming().updatedAt == request.time &&
+          isAdmin() &&
+          exists(/databases/$(database)/documents/audioProducts/$(audioId));
+        allow update: if isSignedIn() && isValidId(userId) && isValidId(audioId) &&
+          isValidAudioEntitlement(incoming(), userId, audioId) &&
+          incoming().userId == existing().userId &&
+          incoming().audioId == existing().audioId &&
+          incoming().grantedAt == existing().grantedAt &&
+          incoming().updatedAt == request.time &&
+          isAdmin() &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'grantType', 'note', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(audioId) && isAdmin();
+      }
+    }
+
+    // Membership / Abo records (Admin-controlled only)
+    match /memberships/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn() && isValidId(userId) && isValidMembership(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isSignedIn() && isValidId(userId) && isValidMembership(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email', 'plan', 'status', 'validUntil', 'note', 'updatedAt']);
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // Purchase & unlock requests (Members can create pending requests for themselves; Admin reviews)
+    match /purchaseRequests/{requestId} {
+      allow get: if isValidId(requestId) && (
+        isAdmin() || (isVerified() && existing().userId == request.auth.uid)
+      );
+      allow list: if isAdmin() || (isVerified() && resource.data.userId == request.auth.uid);
+      allow create: if isVerified() && isValidId(requestId) && isValidPurchaseRequest(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().userEmail == request.auth.token.email &&
+        incoming().status == 'pending' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          incoming().kind in ['membership', 'custom_audio'] ||
+          exists(/databases/$(database)/documents/audioProducts/$(incoming().audioId))
+        );
+      allow update: if isSignedIn() && isValidId(requestId) && isValidPurchaseRequest(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().userEmail == existing().userEmail &&
+        incoming().userName == existing().userName &&
+        incoming().kind == existing().kind &&
+        incoming().audioId == existing().audioId &&
+        incoming().itemTitle == existing().itemTitle &&
+        incoming().amountChf == existing().amountChf &&
+        incoming().paymentMethod == existing().paymentMethod &&
+        incoming().message == existing().message &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isValidId(requestId) && isAdmin();
+    }
+
+    // Trusted admin records
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn() && isValidId(userId) && isValidAdminRecord(incoming()) &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+      allow update: if false;
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+  }
+}

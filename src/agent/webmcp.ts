@@ -79,7 +79,7 @@ export function buildWebMcpTools(): WebMcpToolDefinition[] {
     {
       name: 'get_contact_info',
       description:
-        'Return Cat the Fairy’s direct contact details: email, phone/WhatsApp, consultation questionnaire URL, languages, and Switzerland/worldwide availability.',
+        'Return Cat the Fairy’s direct contact details: email, phone/WhatsApp, Telegram, TeleGuard, Threema, Signal, consultation questionnaire URL, languages, and Switzerland/worldwide availability.',
       inputSchema: {
         type: 'object',
         properties: {},
@@ -95,6 +95,12 @@ export function buildWebMcpTools(): WebMcpToolDefinition[] {
         phone: CONTACT_INFO.phoneDisplay,
         phoneHref: `tel:${CONTACT_INFO.phoneHref}`,
         whatsappUrl: 'https://wa.me/41767075005',
+        telegram: CONTACT_INFO.telegram,
+        telegramUrl: CONTACT_INFO.telegramUrl,
+        teleguard: CONTACT_INFO.teleguard,
+        threema: CONTACT_INFO.threema,
+        threemaUrl: CONTACT_INFO.threemaUrl,
+        signal: CONTACT_INFO.signal,
         consultationFormUrl: CONTACT_INFO.intakeFormDirectUrl,
         pages: {
           about: '/about',

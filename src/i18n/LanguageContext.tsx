@@ -29,10 +29,19 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title =
+    const title =
       lang === 'en'
-        ? 'FairyRule — Virtual Dominance, Structure & FairyRealm App'
-        : 'FairyRule — Struktur, virtuelle Begleitung & FairyRealm App';
+        ? 'FairyRule – Online Dominatrix, Submission & Coaching'
+        : 'FairyRule – Online Domina, Submission & Coaching (Schweiz)';
+    const description =
+      lang === 'en'
+        ? 'Seeking a discreet Online Dominatrix? Virtual dominance, submission & coaching for submissive men — single or in a sexless marriage. Structure & audios.'
+        : 'Online Domina gesucht? Diskrete virtuelle Dominanz, Submission & Coaching für devote Männer (Single oder in sexloser Ehe). Struktur, Audios & FairyRealm App.';
+    document.title = title;
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) {
+      metaDesc.setAttribute('content', description);
+    }
     try {
       window.localStorage.setItem(STORAGE_KEY, lang);
     } catch {

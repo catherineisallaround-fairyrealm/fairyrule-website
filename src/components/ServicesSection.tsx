@@ -104,7 +104,32 @@ export const ServicesSection: React.FC = () => {
           })}
         </div>
 
-        <div className="mt-10 bg-white border hairline rounded-sm overflow-hidden">
+        <div className="mt-10 bg-white border hairline border-l-2 border-l-[#5B21B6] rounded-sm p-6 md:p-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+            <div className="lg:col-span-5">
+              <p className="text-[11px] uppercase tracking-[0.14em] text-[#5B21B6] font-medium mb-2.5">
+                {t.coachingFocus.kicker}
+              </p>
+              <h3 className="font-serif text-[25px] md:text-[29px] leading-[1.18] text-[#1D162B] text-balance">
+                {t.coachingFocus.heading}
+              </h3>
+              <a
+                href="#kontakt"
+                className="mt-5 inline-flex items-center gap-2 text-xs font-medium text-[#5B21B6] hover:text-[#1D162B] transition-colors"
+              >
+                <span>{t.coachingFocus.cta}</span>
+                <ArrowDownRight size={14} strokeWidth={1.7} />
+              </a>
+            </div>
+            <div className="lg:col-span-7 space-y-3.5 text-sm md:text-[15px] leading-[1.75] text-[#4A415A]">
+              {t.coachingFocus.paragraphs.map((paragraph, idx) => (
+                <p key={idx}>{paragraph}</p>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-8 bg-white border hairline rounded-sm overflow-hidden">
           <div className="px-6 py-4 border-b hairline bg-[#FAF9FC] flex flex-wrap items-baseline justify-between gap-2">
             <h3 className="font-serif text-[21px] text-[#1D162B]">{t.comparisonHeading}</h3>
             <p className="text-xs text-[#79708A]">{t.comparisonSubline}</p>
